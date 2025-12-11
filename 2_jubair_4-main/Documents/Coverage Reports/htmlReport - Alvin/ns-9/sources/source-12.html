@@ -1,0 +1,117 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > IssueReportRepository</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">coms309.sharedspace.repository</a>
+</div>
+
+<h1>Coverage Summary for Class: IssueReportRepository (coms309.sharedspace.repository)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+</tr>
+<tr>
+  <td class="name">IssueReportRepository</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package coms309.sharedspace.repository;
+&nbsp;
+&nbsp;import coms309.sharedspace.model.IssueReport;
+&nbsp;import org.springframework.data.jpa.repository.JpaRepository;
+&nbsp;import org.springframework.data.jpa.repository.Query;
+&nbsp;import org.springframework.data.repository.query.Param;
+&nbsp;import org.springframework.stereotype.Repository;
+&nbsp;
+&nbsp;import java.time.LocalDateTime;
+&nbsp;import java.util.List;
+&nbsp;
+&nbsp;@Repository
+&nbsp;public interface IssueReportRepository extends JpaRepository&lt;IssueReport, Long&gt; {
+&nbsp;
+&nbsp;    // Find all issues for a specific apartment
+&nbsp;    List&lt;IssueReport&gt; findByApartmentId(Long apartmentId);
+&nbsp;
+&nbsp;    // Find all open issues
+&nbsp;    List&lt;IssueReport&gt; findByStatus(String status);
+&nbsp;
+&nbsp;    // Find all issues assigned to a specific RA or manager
+&nbsp;    List&lt;IssueReport&gt; findByAssignedToId(Long userId);
+&nbsp;
+&nbsp;    // Find all issues reported by a specific user
+&nbsp;    List&lt;IssueReport&gt; findByReportedById(Long userId);
+&nbsp;
+&nbsp;    // Find all issues with specific priority
+&nbsp;    List&lt;IssueReport&gt; findByPriority(String priority);
+&nbsp;
+&nbsp;    // Find urgent issues
+&nbsp;    @Query(&quot;SELECT ir FROM IssueReport ir WHERE ir.priority = &#39;URGENT&#39; AND ir.status != &#39;CLOSED&#39;&quot;)
+&nbsp;    List&lt;IssueReport&gt; findUrgentIssues();
+&nbsp;
+&nbsp;    // Find issues created within a date range
+&nbsp;    @Query(&quot;SELECT ir FROM IssueReport ir WHERE ir.createdAt BETWEEN :start AND :end&quot;)
+&nbsp;    List&lt;IssueReport&gt; findByDateRange(@Param(&quot;start&quot;) LocalDateTime start, @Param(&quot;end&quot;) LocalDateTime end);
+&nbsp;
+&nbsp;    // Find unresolved issues for a specific apartment
+&nbsp;    @Query(&quot;SELECT ir FROM IssueReport ir WHERE ir.apartment.id = :apartmentId AND ir.status NOT IN (&#39;RESOLVED&#39;, &#39;CLOSED&#39;)&quot;)
+&nbsp;    List&lt;IssueReport&gt; findUnresolvedIssuesForApartment(@Param(&quot;apartmentId&quot;) Long apartmentId);
+&nbsp;
+&nbsp;    // Find all open and in-progress issues
+&nbsp;    @Query(&quot;SELECT ir FROM IssueReport ir WHERE ir.status IN (&#39;OPEN&#39;, &#39;IN_PROGRESS&#39;) ORDER BY ir.priority DESC, ir.createdAt ASC&quot;)
+&nbsp;    List&lt;IssueReport&gt; findActiveIssues();
+&nbsp;
+&nbsp;    // Find issues assigned to a user with specific status
+&nbsp;    @Query(&quot;SELECT ir FROM IssueReport ir WHERE ir.assignedTo.id = :userId AND ir.status = :status&quot;)
+&nbsp;    List&lt;IssueReport&gt; findByAssignedToAndStatus(@Param(&quot;userId&quot;) Long userId, @Param(&quot;status&quot;) String status);
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-04 20:15</div>
+</div>
+</body>
+</html>

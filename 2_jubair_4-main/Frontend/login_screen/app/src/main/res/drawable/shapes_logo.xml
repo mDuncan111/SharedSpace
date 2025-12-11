@@ -1,0 +1,33 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="260dp"
+    android:height="260dp"
+    android:viewportWidth="260"
+    android:viewportHeight="260">
+
+    <!-- Pink Square (center) -->
+    <path
+        android:fillColor="#F56BD9"
+        android:pathData="M50,100 h100 v100 h-100 z" />
+
+    <!-- Green Circle (top-right overlapping square) -->
+    <path
+        android:fillColor="#B2EB59"
+        android:pathData="M190,80
+                          A50,50 0 1,1 189.9,80 Z" />
+
+    <!-- Red Triangle (to the left overlapping square) -->
+    <path
+        android:fillColor="#ff0000"
+        android:pathData="M10,160 L80,40 L150,160 Z" />
+
+    <!-- Purple Star (bottom-right, fully visible) -->
+    <path
+        android:fillColor="#834DFF"
+        android:pathData="M170,170
+                          L180,200 L210,200
+                          L185,220 L195,250
+                          L170,235 L145,250
+                          L155,220 L130,200
+                          L160,200 Z" />
+
+</vector>

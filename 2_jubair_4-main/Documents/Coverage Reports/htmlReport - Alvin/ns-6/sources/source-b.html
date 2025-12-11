@@ -1,0 +1,373 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > RecipeService</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">coms309.sharedspace.service</a>
+</div>
+
+<h1>Coverage Summary for Class: RecipeService (coms309.sharedspace.service)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">RecipeService</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    8.3%
+  </span>
+  <span class="absValue">
+    (1/12)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/60)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    3.3%
+  </span>
+  <span class="absValue">
+    (4/120)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package coms309.sharedspace.service;
+&nbsp;
+&nbsp;import coms309.sharedspace.model.Recipe;
+&nbsp;import coms309.sharedspace.model.Grocery;
+&nbsp;import coms309.sharedspace.model.Apartment;
+&nbsp;import coms309.sharedspace.model.User;
+&nbsp;import coms309.sharedspace.repository.RecipeRepository;
+&nbsp;import coms309.sharedspace.repository.GroceryRepository;
+&nbsp;import com.fasterxml.jackson.databind.JsonNode;
+&nbsp;import com.fasterxml.jackson.databind.ObjectMapper;
+&nbsp;import org.springframework.beans.factory.annotation.Autowired;
+&nbsp;import org.springframework.beans.factory.annotation.Value;
+&nbsp;import org.springframework.stereotype.Service;
+&nbsp;import org.springframework.web.client.RestTemplate;
+&nbsp;import org.springframework.http.*;
+&nbsp;
+&nbsp;import java.util.*;
+&nbsp;import java.util.stream.Collectors;
+&nbsp;
+&nbsp;@Service
+<b class="fc">&nbsp;public class RecipeService {</b>
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private RecipeRepository recipeRepository;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private GroceryRepository groceryRepository;
+&nbsp;
+&nbsp;    @Value(&quot;${gemini.api.key}&quot;)
+&nbsp;    private String geminiApiKey;
+&nbsp;
+<b class="fc">&nbsp;    private final String GEMINI_API_URL = &quot;https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent&quot;;</b>
+&nbsp;
+<b class="fc">&nbsp;    private final RestTemplate restTemplate = new RestTemplate();</b>
+<b class="fc">&nbsp;    private final ObjectMapper objectMapper = new ObjectMapper();</b>
+&nbsp;
+&nbsp;    public List&lt;Recipe&gt; generateRecipesFromGroceries(Apartment apartment, User user, String preferences) {
+&nbsp;        try {
+&nbsp;            // Get purchased groceries for the apartment
+<b class="nc">&nbsp;            List&lt;Grocery&gt; purchasedGroceries = groceryRepository.findByApartmentAndPurchased(apartment, true);</b>
+&nbsp;
+<b class="nc">&nbsp;            if (purchasedGroceries.isEmpty()) {</b>
+<b class="nc">&nbsp;                throw new RuntimeException(&quot;No purchased groceries found for this apartment&quot;);</b>
+&nbsp;            }
+&nbsp;
+&nbsp;            // Create ingredient list
+<b class="nc">&nbsp;            String ingredients = purchasedGroceries.stream()</b>
+<b class="nc">&nbsp;                .map(grocery -&gt; grocery.getQuantity() + &quot; &quot; +</b>
+<b class="nc">&nbsp;                      (grocery.getUnit() != null ? grocery.getUnit() : &quot;units&quot;) + &quot; &quot; +</b>
+<b class="nc">&nbsp;                      grocery.getItemName())</b>
+<b class="nc">&nbsp;                .collect(Collectors.joining(&quot;, &quot;));</b>
+&nbsp;
+&nbsp;            // Create prompt for Gemini
+<b class="nc">&nbsp;            String prompt = createRecipePrompt(ingredients, preferences);</b>
+&nbsp;
+&nbsp;            // Call Gemini API
+<b class="nc">&nbsp;            String geminiResponse = callGeminiAPI(prompt);</b>
+&nbsp;
+&nbsp;            // Parse response and create Recipe objects
+<b class="nc">&nbsp;            List&lt;Recipe&gt; recipes = parseGeminiResponse(geminiResponse, apartment, user);</b>
+&nbsp;
+&nbsp;            // Save recipes to database
+<b class="nc">&nbsp;            List&lt;Recipe&gt; savedRecipes = new ArrayList&lt;&gt;();</b>
+<b class="nc">&nbsp;            for (Recipe recipe : recipes) {</b>
+<b class="nc">&nbsp;                savedRecipes.add(recipeRepository.save(recipe));</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            return savedRecipes;</b>
+&nbsp;
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            throw new RuntimeException(&quot;Failed to generate recipes: &quot; + e.getMessage(), e);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    private String createRecipePrompt(String ingredients, String preferences) {
+<b class="nc">&nbsp;        StringBuilder prompt = new StringBuilder();</b>
+<b class="nc">&nbsp;        prompt.append(&quot;I have the following ingredients available: &quot;).append(ingredients).append(&quot;. &quot;);</b>
+&nbsp;
+<b class="nc">&nbsp;        if (preferences != null &amp;&amp; !preferences.trim().isEmpty()) {</b>
+<b class="nc">&nbsp;            prompt.append(&quot;My preferences and requirements are: &quot;).append(preferences).append(&quot; &quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        prompt.append(&quot;Please suggest 3 different recipes I can make using some or all of these ingredients. &quot;);</b>
+<b class="nc">&nbsp;        prompt.append(&quot;Make sure the recipes are practical, delicious, and consider any dietary restrictions or preferences mentioned. &quot;);</b>
+<b class="nc">&nbsp;        prompt.append(&quot;Format your response as valid JSON with the following exact structure:\n&quot;);</b>
+<b class="nc">&nbsp;        prompt.append(&quot;{\n&quot;);</b>
+<b class="nc">&nbsp;        prompt.append(&quot;  \&quot;recipes\&quot;: [\n&quot;);</b>
+<b class="nc">&nbsp;        prompt.append(&quot;    {\n&quot;);</b>
+<b class="nc">&nbsp;        prompt.append(&quot;      \&quot;title\&quot;: \&quot;Recipe Name\&quot;,\n&quot;);</b>
+<b class="nc">&nbsp;        prompt.append(&quot;      \&quot;description\&quot;: \&quot;Brief description of the dish\&quot;,\n&quot;);</b>
+<b class="nc">&nbsp;        prompt.append(&quot;      \&quot;ingredients\&quot;: [\&quot;ingredient with quantity\&quot;, \&quot;another ingredient with quantity\&quot;],\n&quot;);</b>
+<b class="nc">&nbsp;        prompt.append(&quot;      \&quot;instructions\&quot;: [\&quot;Step 1 detailed instruction\&quot;, \&quot;Step 2 detailed instruction\&quot;],\n&quot;);</b>
+<b class="nc">&nbsp;        prompt.append(&quot;      \&quot;prepTimeMinutes\&quot;: 15,\n&quot;);</b>
+<b class="nc">&nbsp;        prompt.append(&quot;      \&quot;cookTimeMinutes\&quot;: 30,\n&quot;);</b>
+<b class="nc">&nbsp;        prompt.append(&quot;      \&quot;servings\&quot;: 4,\n&quot;);</b>
+<b class="nc">&nbsp;        prompt.append(&quot;      \&quot;difficulty\&quot;: \&quot;Easy\&quot;\n&quot;);</b>
+<b class="nc">&nbsp;        prompt.append(&quot;    }\n&quot;);</b>
+<b class="nc">&nbsp;        prompt.append(&quot;  ]\n&quot;);</b>
+<b class="nc">&nbsp;        prompt.append(&quot;}\n&quot;);</b>
+<b class="nc">&nbsp;        prompt.append(&quot;IMPORTANT: Return ONLY valid JSON, no markdown formatting, no additional text before or after.&quot;);</b>
+&nbsp;
+<b class="nc">&nbsp;        return prompt.toString();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private String callGeminiAPI(String prompt) {
+&nbsp;        try {
+&nbsp;            // Create headers
+<b class="nc">&nbsp;            HttpHeaders headers = new HttpHeaders();</b>
+<b class="nc">&nbsp;            headers.setContentType(MediaType.APPLICATION_JSON);</b>
+&nbsp;
+&nbsp;            // Create request body
+<b class="nc">&nbsp;            Map&lt;String, Object&gt; requestBody = new HashMap&lt;&gt;();</b>
+&nbsp;
+<b class="nc">&nbsp;            Map&lt;String, Object&gt; contents = new HashMap&lt;&gt;();</b>
+<b class="nc">&nbsp;            Map&lt;String, Object&gt; parts = new HashMap&lt;&gt;();</b>
+<b class="nc">&nbsp;            parts.put(&quot;text&quot;, prompt);</b>
+<b class="nc">&nbsp;            contents.put(&quot;parts&quot;, Arrays.asList(parts));</b>
+<b class="nc">&nbsp;            requestBody.put(&quot;contents&quot;, Arrays.asList(contents));</b>
+&nbsp;
+&nbsp;            // Create request entity
+<b class="nc">&nbsp;            HttpEntity&lt;Map&lt;String, Object&gt;&gt; requestEntity = new HttpEntity&lt;&gt;(requestBody, headers);</b>
+&nbsp;
+&nbsp;            // Make API call
+<b class="nc">&nbsp;            String url = GEMINI_API_URL + &quot;?key=&quot; + geminiApiKey;</b>
+<b class="nc">&nbsp;            ResponseEntity&lt;String&gt; response = restTemplate.postForEntity(url, requestEntity, String.class);</b>
+&nbsp;
+<b class="nc">&nbsp;            if (response.getStatusCode() == HttpStatus.OK) {</b>
+<b class="nc">&nbsp;                return extractTextFromGeminiResponse(response.getBody());</b>
+&nbsp;            } else {
+<b class="nc">&nbsp;                throw new RuntimeException(&quot;Gemini API call failed with status: &quot; + response.getStatusCode());</b>
+&nbsp;            }
+&nbsp;
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            throw new RuntimeException(&quot;Error calling Gemini API: &quot; + e.getMessage(), e);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    private String extractTextFromGeminiResponse(String responseBody) {
+&nbsp;        try {
+<b class="nc">&nbsp;            JsonNode root = objectMapper.readTree(responseBody);</b>
+<b class="nc">&nbsp;            JsonNode candidates = root.get(&quot;candidates&quot;);</b>
+<b class="nc">&nbsp;            if (candidates != null &amp;&amp; candidates.isArray() &amp;&amp; candidates.size() &gt; 0) {</b>
+<b class="nc">&nbsp;                JsonNode content = candidates.get(0).get(&quot;content&quot;);</b>
+<b class="nc">&nbsp;                if (content != null) {</b>
+<b class="nc">&nbsp;                    JsonNode parts = content.get(&quot;parts&quot;);</b>
+<b class="nc">&nbsp;                    if (parts != null &amp;&amp; parts.isArray() &amp;&amp; parts.size() &gt; 0) {</b>
+<b class="nc">&nbsp;                        JsonNode text = parts.get(0).get(&quot;text&quot;);</b>
+<b class="nc">&nbsp;                        if (text != null) {</b>
+<b class="nc">&nbsp;                            return text.asText();</b>
+&nbsp;                        }
+&nbsp;                    }
+&nbsp;                }
+&nbsp;            }
+<b class="nc">&nbsp;            throw new RuntimeException(&quot;Could not extract text from Gemini response&quot;);</b>
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            throw new RuntimeException(&quot;Error parsing Gemini response: &quot; + e.getMessage(), e);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    private List&lt;Recipe&gt; parseGeminiResponse(String geminiResponse, Apartment apartment, User user) {
+&nbsp;        try {
+&nbsp;            // Clean up the response in case it has markdown formatting
+<b class="nc">&nbsp;            String cleanedResponse = geminiResponse.trim();</b>
+<b class="nc">&nbsp;            if (cleanedResponse.startsWith(&quot;```json&quot;)) {</b>
+<b class="nc">&nbsp;                cleanedResponse = cleanedResponse.substring(7);</b>
+&nbsp;            }
+<b class="nc">&nbsp;            if (cleanedResponse.endsWith(&quot;```&quot;)) {</b>
+<b class="nc">&nbsp;                cleanedResponse = cleanedResponse.substring(0, cleanedResponse.length() - 3);</b>
+&nbsp;            }
+<b class="nc">&nbsp;            cleanedResponse = cleanedResponse.trim();</b>
+&nbsp;
+<b class="nc">&nbsp;            JsonNode root = objectMapper.readTree(cleanedResponse);</b>
+<b class="nc">&nbsp;            JsonNode recipesNode = root.get(&quot;recipes&quot;);</b>
+&nbsp;
+<b class="nc">&nbsp;            List&lt;Recipe&gt; recipes = new ArrayList&lt;&gt;();</b>
+&nbsp;
+<b class="nc">&nbsp;            if (recipesNode != null &amp;&amp; recipesNode.isArray()) {</b>
+<b class="nc">&nbsp;                for (JsonNode recipeNode : recipesNode) {</b>
+<b class="nc">&nbsp;                    Recipe recipe = new Recipe();</b>
+<b class="nc">&nbsp;                    recipe.setTitle(recipeNode.get(&quot;title&quot;).asText());</b>
+<b class="nc">&nbsp;                    recipe.setDescription(recipeNode.get(&quot;description&quot;).asText());</b>
+&nbsp;
+&nbsp;                    // Parse ingredients
+<b class="nc">&nbsp;                    JsonNode ingredientsNode = recipeNode.get(&quot;ingredients&quot;);</b>
+<b class="nc">&nbsp;                    List&lt;String&gt; ingredients = new ArrayList&lt;&gt;();</b>
+<b class="nc">&nbsp;                    if (ingredientsNode != null &amp;&amp; ingredientsNode.isArray()) {</b>
+<b class="nc">&nbsp;                        for (JsonNode ingredient : ingredientsNode) {</b>
+<b class="nc">&nbsp;                            ingredients.add(ingredient.asText());</b>
+&nbsp;                        }
+&nbsp;                    }
+<b class="nc">&nbsp;                    recipe.setIngredients(ingredients);</b>
+&nbsp;
+&nbsp;                    // Parse instructions
+<b class="nc">&nbsp;                    JsonNode instructionsNode = recipeNode.get(&quot;instructions&quot;);</b>
+<b class="nc">&nbsp;                    List&lt;String&gt; instructions = new ArrayList&lt;&gt;();</b>
+<b class="nc">&nbsp;                    if (instructionsNode != null &amp;&amp; instructionsNode.isArray()) {</b>
+<b class="nc">&nbsp;                        for (JsonNode instruction : instructionsNode) {</b>
+<b class="nc">&nbsp;                            instructions.add(instruction.asText());</b>
+&nbsp;                        }
+&nbsp;                    }
+<b class="nc">&nbsp;                    recipe.setInstructions(instructions);</b>
+&nbsp;
+&nbsp;                    // Set other properties
+<b class="nc">&nbsp;                    if (recipeNode.has(&quot;prepTimeMinutes&quot;)) {</b>
+<b class="nc">&nbsp;                        recipe.setPrepTimeMinutes(recipeNode.get(&quot;prepTimeMinutes&quot;).asInt());</b>
+&nbsp;                    }
+<b class="nc">&nbsp;                    if (recipeNode.has(&quot;cookTimeMinutes&quot;)) {</b>
+<b class="nc">&nbsp;                        recipe.setCookTimeMinutes(recipeNode.get(&quot;cookTimeMinutes&quot;).asInt());</b>
+&nbsp;                    }
+<b class="nc">&nbsp;                    if (recipeNode.has(&quot;servings&quot;)) {</b>
+<b class="nc">&nbsp;                        recipe.setServings(recipeNode.get(&quot;servings&quot;).asInt());</b>
+&nbsp;                    }
+<b class="nc">&nbsp;                    if (recipeNode.has(&quot;difficulty&quot;)) {</b>
+<b class="nc">&nbsp;                        recipe.setDifficulty(recipeNode.get(&quot;difficulty&quot;).asText());</b>
+&nbsp;                    }
+&nbsp;
+<b class="nc">&nbsp;                    recipe.setApartment(apartment);</b>
+<b class="nc">&nbsp;                    recipe.setGeneratedBy(user);</b>
+&nbsp;
+<b class="nc">&nbsp;                    recipes.add(recipe);</b>
+&nbsp;                }
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            return recipes;</b>
+&nbsp;
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            throw new RuntimeException(&quot;Error parsing Gemini response: &quot; + e.getMessage(), e);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    public List&lt;Recipe&gt; getRecipesByApartment(Apartment apartment) {
+<b class="nc">&nbsp;        return recipeRepository.findByApartmentOrderByCreatedDateDesc(apartment);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public List&lt;Recipe&gt; getFavoriteRecipes(Apartment apartment) {
+<b class="nc">&nbsp;        return recipeRepository.findByApartmentAndFavoriteOrderByCreatedDateDesc(apartment, true);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public Recipe toggleFavorite(Long recipeId) {
+<b class="nc">&nbsp;        Recipe recipe = recipeRepository.findById(recipeId)</b>
+<b class="nc">&nbsp;            .orElseThrow(() -&gt; new RuntimeException(&quot;Recipe not found&quot;));</b>
+<b class="nc">&nbsp;        recipe.setFavorite(!recipe.isFavorite());</b>
+<b class="nc">&nbsp;        return recipeRepository.save(recipe);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void deleteRecipe(Long recipeId) {
+<b class="nc">&nbsp;        if (!recipeRepository.existsById(recipeId)) {</b>
+<b class="nc">&nbsp;            throw new RuntimeException(&quot;Recipe not found&quot;);</b>
+&nbsp;        }
+<b class="nc">&nbsp;        recipeRepository.deleteById(recipeId);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public Recipe getRecipeById(Long recipeId) {
+<b class="nc">&nbsp;        return recipeRepository.findById(recipeId)</b>
+<b class="nc">&nbsp;            .orElseThrow(() -&gt; new RuntimeException(&quot;Recipe not found&quot;));</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-04 20:15</div>
+</div>
+</body>
+</html>

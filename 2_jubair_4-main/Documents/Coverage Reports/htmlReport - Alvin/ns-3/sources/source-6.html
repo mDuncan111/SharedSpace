@@ -1,0 +1,346 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > GroceryController</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">coms309.sharedspace.controller</a>
+</div>
+
+<h1>Coverage Summary for Class: GroceryController (coms309.sharedspace.controller)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">GroceryController</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    75%
+  </span>
+  <span class="absValue">
+    (9/12)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    45.5%
+  </span>
+  <span class="absValue">
+    (20/44)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    64.4%
+  </span>
+  <span class="absValue">
+    (56/87)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package coms309.sharedspace.controller;
+&nbsp;
+&nbsp;import coms309.sharedspace.dto.GroceryDTO;
+&nbsp;import coms309.sharedspace.model.Apartment;
+&nbsp;import coms309.sharedspace.model.Grocery;
+&nbsp;import coms309.sharedspace.model.Notification;
+&nbsp;import coms309.sharedspace.model.User;
+&nbsp;import coms309.sharedspace.repository.ApartmentRepository;
+&nbsp;import coms309.sharedspace.repository.GroceryRepository;
+&nbsp;import coms309.sharedspace.repository.UserRepository;
+&nbsp;import coms309.sharedspace.service.NotificationService;
+&nbsp;import org.springframework.beans.factory.annotation.Autowired;
+&nbsp;import org.springframework.http.ResponseEntity;
+&nbsp;import org.springframework.web.bind.annotation.*;
+&nbsp;
+&nbsp;import java.util.List;
+&nbsp;import java.util.Optional;
+&nbsp;import java.util.stream.Collectors;
+&nbsp;
+&nbsp;@RestController
+&nbsp;@RequestMapping(&quot;/groceries&quot;)
+<b class="fc">&nbsp;public class GroceryController {</b>
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private GroceryRepository groceryRepository;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private UserRepository userRepository;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private ApartmentRepository apartmentRepository;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private NotificationService notificationService;
+&nbsp;
+&nbsp;    // CREATE - Add a new grocery item with user email
+&nbsp;    @PostMapping(&quot;/user/{email}&quot;)
+&nbsp;    public ResponseEntity&lt;String&gt; createGroceryWithUser(
+&nbsp;            @PathVariable String email,
+&nbsp;            @RequestBody Grocery grocery) {
+&nbsp;
+<b class="pc">&nbsp;        if (grocery.getItemName() == null || grocery.getItemName().trim().isEmpty()) {</b>
+<b class="fc">&nbsp;            return ResponseEntity.badRequest().body(&quot;Item name cannot be empty&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        if (grocery.getQuantity() &lt;= 0) {</b>
+<b class="fc">&nbsp;            return ResponseEntity.badRequest().body(&quot;Quantity must be greater than 0&quot;);</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Find and set the user who added this item
+<b class="fc">&nbsp;        Optional&lt;User&gt; userOptional = userRepository.findByEmail(email);</b>
+<b class="pc">&nbsp;        if (userOptional.isEmpty()) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(404).body(&quot;User not found with email: &quot; + email);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        User user = userOptional.get();</b>
+<b class="fc">&nbsp;        Optional&lt;Apartment&gt; apartmentOptional = apartmentRepository.findByRoommateEmail(email);</b>
+<b class="pc">&nbsp;        if (apartmentOptional.isEmpty()) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(404).body(&quot;User is not associated with any apartment&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        grocery.setAddedBy(user);</b>
+<b class="fc">&nbsp;        grocery.setApartment(apartmentOptional.get());</b>
+<b class="fc">&nbsp;        groceryRepository.save(grocery);</b>
+&nbsp;
+&nbsp;        // Send notification
+<b class="fc">&nbsp;        String message = user.getName() + &quot; added a grocery item: &quot; + grocery.getItemName();</b>
+<b class="fc">&nbsp;        notificationService.sendNotificationToRoommates(apartmentOptional.get(), user, message, Notification.NotificationType.GROCERY_ADDED);</b>
+&nbsp;
+<b class="fc">&nbsp;        return ResponseEntity.ok(&quot;Grocery item added successfully by &quot; + email);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // READ - Get a single grocery item by ID
+&nbsp;    @GetMapping(&quot;/{id}&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; getGroceryById(@PathVariable Long id) {
+<b class="fc">&nbsp;        Optional&lt;Grocery&gt; groceryOptional = groceryRepository.findById(id);</b>
+&nbsp;
+<b class="pc">&nbsp;        if (groceryOptional.isEmpty()) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(404).body(&quot;Grocery item not found with id: &quot; + id);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        return ResponseEntity.ok(new GroceryDTO(groceryOptional.get()));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // LIST - Get all grocery items for a specific apartment
+&nbsp;    @GetMapping(&quot;/apartment/{apartmentNumber}&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; getAllGroceries(@PathVariable String apartmentNumber) {
+<b class="fc">&nbsp;        Optional&lt;Apartment&gt; apartmentOptional = apartmentRepository.findByApartmentNumber(apartmentNumber);</b>
+<b class="fc">&nbsp;        if (apartmentOptional.isEmpty()) {</b>
+<b class="fc">&nbsp;            return ResponseEntity.status(404).body(&quot;Apartment not found with number: &quot; + apartmentNumber);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        List&lt;Grocery&gt; groceries = groceryRepository.findByApartment(apartmentOptional.get());</b>
+<b class="fc">&nbsp;        List&lt;GroceryDTO&gt; groceryDTOs = groceries.stream().map(GroceryDTO::new).collect(Collectors.toList());</b>
+<b class="fc">&nbsp;        return ResponseEntity.ok(groceryDTOs);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // LIST - Get all unpurchased grocery items for a specific apartment
+&nbsp;    @GetMapping(&quot;/unpurchased/{apartmentNumber}&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; getUnpurchasedGroceries(@PathVariable String apartmentNumber) {
+<b class="fc">&nbsp;        Optional&lt;Apartment&gt; apartmentOptional = apartmentRepository.findByApartmentNumber(apartmentNumber);</b>
+<b class="pc">&nbsp;        if (apartmentOptional.isEmpty()) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(404).body(&quot;Apartment not found with number: &quot; + apartmentNumber);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        List&lt;Grocery&gt; groceries = groceryRepository.findByApartmentAndPurchasedOrderByCreatedDateAsc(apartmentOptional.get(), false);</b>
+<b class="fc">&nbsp;        List&lt;GroceryDTO&gt; groceryDTOs = groceries.stream().map(GroceryDTO::new).collect(Collectors.toList());</b>
+<b class="fc">&nbsp;        return ResponseEntity.ok(groceryDTOs);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // LIST - Get all purchased grocery items for a specific apartment
+&nbsp;    @GetMapping(&quot;/purchased/{apartmentNumber}&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; getPurchasedGroceries(@PathVariable String apartmentNumber) {
+<b class="fc">&nbsp;        Optional&lt;Apartment&gt; apartmentOptional = apartmentRepository.findByApartmentNumber(apartmentNumber);</b>
+<b class="pc">&nbsp;        if (apartmentOptional.isEmpty()) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(404).body(&quot;Apartment not found with number: &quot; + apartmentNumber);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        List&lt;Grocery&gt; groceries = groceryRepository.findByApartmentAndPurchased(apartmentOptional.get(), true);</b>
+<b class="fc">&nbsp;        List&lt;GroceryDTO&gt; groceryDTOs = groceries.stream().map(GroceryDTO::new).collect(Collectors.toList());</b>
+<b class="fc">&nbsp;        return ResponseEntity.ok(groceryDTOs);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // UPDATE - Update a grocery item
+&nbsp;    @PutMapping(&quot;/{id}&quot;)
+&nbsp;    public ResponseEntity&lt;String&gt; updateGrocery(
+&nbsp;            @PathVariable Long id,
+&nbsp;            @RequestBody Grocery updatedGrocery) {
+&nbsp;
+<b class="fc">&nbsp;        Optional&lt;Grocery&gt; groceryOptional = groceryRepository.findById(id);</b>
+&nbsp;
+<b class="pc">&nbsp;        if (groceryOptional.isEmpty()) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(404).body(&quot;Grocery item not found with id: &quot; + id);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        Grocery grocery = groceryOptional.get();</b>
+&nbsp;
+&nbsp;        // Update fields if provided
+<b class="pc">&nbsp;        if (updatedGrocery.getItemName() != null &amp;&amp; !updatedGrocery.getItemName().trim().isEmpty()) {</b>
+<b class="nc">&nbsp;            grocery.setItemName(updatedGrocery.getItemName());</b>
+&nbsp;        }
+<b class="pc">&nbsp;        if (updatedGrocery.getQuantity() &gt; 0) {</b>
+<b class="fc">&nbsp;            grocery.setQuantity(updatedGrocery.getQuantity());</b>
+&nbsp;        }
+<b class="pc">&nbsp;        if (updatedGrocery.getUnit() != null) {</b>
+<b class="nc">&nbsp;            grocery.setUnit(updatedGrocery.getUnit());</b>
+&nbsp;        }
+<b class="pc">&nbsp;        if (updatedGrocery.getNotes() != null) {</b>
+<b class="nc">&nbsp;            grocery.setNotes(updatedGrocery.getNotes());</b>
+&nbsp;        }
+<b class="pc">&nbsp;        if (updatedGrocery.getPrice() != null) {</b>
+<b class="nc">&nbsp;            grocery.setPrice(updatedGrocery.getPrice());</b>
+&nbsp;        }
+<b class="pc">&nbsp;        if (updatedGrocery.getDueDate() != null) {</b>
+<b class="nc">&nbsp;            grocery.setDueDate(updatedGrocery.getDueDate());</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        groceryRepository.save(grocery);</b>
+<b class="fc">&nbsp;        return ResponseEntity.ok(&quot;Grocery item updated successfully&quot;);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // UPDATE - Mark a grocery item as purchased
+&nbsp;    @PutMapping(&quot;/{id}/purchase&quot;)
+&nbsp;    public ResponseEntity&lt;String&gt; markAsPurchased(@PathVariable Long id) {
+<b class="fc">&nbsp;        Optional&lt;Grocery&gt; groceryOptional = groceryRepository.findById(id);</b>
+&nbsp;
+<b class="pc">&nbsp;        if (groceryOptional.isEmpty()) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(404).body(&quot;Grocery item not found with id: &quot; + id);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        Grocery grocery = groceryOptional.get();</b>
+<b class="fc">&nbsp;        grocery.setPurchased(true);</b>
+<b class="fc">&nbsp;        groceryRepository.save(grocery);</b>
+&nbsp;
+<b class="fc">&nbsp;        return ResponseEntity.ok(&quot;Grocery item marked as purchased&quot;);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // UPDATE - Mark a grocery item as unpurchased
+&nbsp;    @PutMapping(&quot;/{id}/unpurchase&quot;)
+&nbsp;    public ResponseEntity&lt;String&gt; markAsUnpurchased(@PathVariable Long id) {
+<b class="nc">&nbsp;        Optional&lt;Grocery&gt; groceryOptional = groceryRepository.findById(id);</b>
+&nbsp;
+<b class="nc">&nbsp;        if (groceryOptional.isEmpty()) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(404).body(&quot;Grocery item not found with id: &quot; + id);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        Grocery grocery = groceryOptional.get();</b>
+<b class="nc">&nbsp;        grocery.setPurchased(false);</b>
+<b class="nc">&nbsp;        grocery.setPurchasedDate(null);</b>
+<b class="nc">&nbsp;        groceryRepository.save(grocery);</b>
+&nbsp;
+<b class="nc">&nbsp;        return ResponseEntity.ok(&quot;Grocery item marked as unpurchased&quot;);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // DELETE - Delete a grocery item by ID
+&nbsp;    @DeleteMapping(&quot;/{id}&quot;)
+&nbsp;    public ResponseEntity&lt;String&gt; deleteGrocery(@PathVariable Long id) {
+<b class="nc">&nbsp;        Optional&lt;Grocery&gt; groceryOptional = groceryRepository.findById(id);</b>
+&nbsp;
+<b class="nc">&nbsp;        if (groceryOptional.isEmpty()) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(404).body(&quot;Grocery item not found with id: &quot; + id);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        Grocery grocery = groceryOptional.get();</b>
+<b class="nc">&nbsp;        groceryRepository.deleteById(id);</b>
+&nbsp;
+&nbsp;        // Send notification if grocery has apartment and addedBy
+<b class="nc">&nbsp;        if (grocery.getApartment() != null &amp;&amp; grocery.getAddedBy() != null) {</b>
+<b class="nc">&nbsp;            String message = grocery.getAddedBy().getName() + &quot; removed a grocery item: &quot; + grocery.getItemName();</b>
+<b class="nc">&nbsp;            notificationService.sendNotificationToRoommates(grocery.getApartment(), grocery.getAddedBy(), message, Notification.NotificationType.GROCERY_REMOVED);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        return ResponseEntity.ok(&quot;Grocery item deleted successfully&quot;);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // DELETE - Delete all purchased items
+&nbsp;    @DeleteMapping(&quot;/purchased&quot;)
+&nbsp;    public ResponseEntity&lt;String&gt; deleteAllPurchased() {
+<b class="fc">&nbsp;        List&lt;Grocery&gt; purchasedItems = groceryRepository.findByPurchased(true);</b>
+<b class="fc">&nbsp;        groceryRepository.deleteAll(purchasedItems);</b>
+<b class="fc">&nbsp;        return ResponseEntity.ok(&quot;All purchased grocery items deleted successfully&quot;);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // DELETE - Delete all grocery items (clear entire list)
+&nbsp;    @DeleteMapping
+&nbsp;    public ResponseEntity&lt;String&gt; deleteAllGroceries() {
+<b class="nc">&nbsp;        groceryRepository.deleteAll();</b>
+<b class="nc">&nbsp;        return ResponseEntity.ok(&quot;All grocery items deleted successfully&quot;);</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-04 20:15</div>
+</div>
+</body>
+</html>

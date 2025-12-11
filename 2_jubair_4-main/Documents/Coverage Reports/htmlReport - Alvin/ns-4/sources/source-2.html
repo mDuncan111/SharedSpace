@@ -1,0 +1,175 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > ApartmentDTO</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">coms309.sharedspace.dto</a>
+</div>
+
+<h1>Coverage Summary for Class: ApartmentDTO (coms309.sharedspace.dto)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">ApartmentDTO</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/13)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/16)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package coms309.sharedspace.dto;
+&nbsp;
+&nbsp;import java.util.List;
+&nbsp;
+&nbsp;public class ApartmentDTO {
+&nbsp;    private Long id;
+&nbsp;    private String apartmentNumber;
+&nbsp;    private Integer floor;
+&nbsp;    private UserDTO residentAssistant;
+&nbsp;    private List&lt;UserDTO&gt; roommates;
+&nbsp;
+<b class="nc">&nbsp;    public ApartmentDTO() {}</b>
+&nbsp;
+<b class="nc">&nbsp;    public ApartmentDTO(Long id, String apartmentNumber, Integer floor) {</b>
+<b class="nc">&nbsp;        this.id = id;</b>
+<b class="nc">&nbsp;        this.apartmentNumber = apartmentNumber;</b>
+<b class="nc">&nbsp;        this.floor = floor;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // Getters and Setters
+&nbsp;    public Long getId() {
+<b class="nc">&nbsp;        return id;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setId(Long id) {
+<b class="nc">&nbsp;        this.id = id;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public String getApartmentNumber() {
+<b class="nc">&nbsp;        return apartmentNumber;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setApartmentNumber(String apartmentNumber) {
+<b class="nc">&nbsp;        this.apartmentNumber = apartmentNumber;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public Integer getFloor() {
+<b class="nc">&nbsp;        return floor;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setFloor(Integer floor) {
+<b class="nc">&nbsp;        this.floor = floor;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public UserDTO getResidentAssistant() {
+<b class="nc">&nbsp;        return residentAssistant;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setResidentAssistant(UserDTO residentAssistant) {
+<b class="nc">&nbsp;        this.residentAssistant = residentAssistant;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public List&lt;UserDTO&gt; getRoommates() {
+<b class="nc">&nbsp;        return roommates;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setRoommates(List&lt;UserDTO&gt; roommates) {
+<b class="nc">&nbsp;        this.roommates = roommates;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public String toString() {
+<b class="nc">&nbsp;        return &quot;ApartmentDTO{&quot; +</b>
+&nbsp;                &quot;id=&quot; + id +
+&nbsp;                &quot;, apartmentNumber=&#39;&quot; + apartmentNumber + &#39;\&#39;&#39; +
+&nbsp;                &quot;, floor=&quot; + floor +
+&nbsp;                &quot;, residentAssistant=&quot; + residentAssistant +
+&nbsp;                &quot;, roommates=&quot; + roommates +
+&nbsp;                &#39;}&#39;;
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-04 20:15</div>
+</div>
+</body>
+</html>

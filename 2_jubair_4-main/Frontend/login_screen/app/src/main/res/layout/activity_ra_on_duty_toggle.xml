@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="16dp"
+    android:background="@color/black">
+
+    <!-- Header -->
+    <LinearLayout
+        android:id="@+id/header"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_alignParentTop="true"
+        android:layout_marginBottom="24dp">
+
+        <TextView
+            android:id="@+id/tvTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="On-Duty Management"
+            android:textSize="32sp"
+            android:textStyle="bold"
+            android:textColor="@color/white"
+            android:layout_gravity="center_horizontal"/>
+
+        <TextView
+            android:id="@+id/tvSubtitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Manage your on-duty status"
+            android:textSize="16sp"
+            android:textColor="#CCCCCC"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="8dp"/>
+
+    </LinearLayout>
+
+
+
+    <!-- Toggle Switch -->
+    <LinearLayout
+        android:id="@+id/toggleSection"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/header"
+        android:layout_marginBottom="24dp"
+        android:padding="16dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="#1E1E1E"
+        app:cornerRadius="12dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="On-Duty Toggle"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:textColor="@color/white"/>
+
+        <Switch
+            android:id="@+id/switchOnDuty"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"/>
+
+    </LinearLayout>
+
+    <!-- Shift Info -->
+    <LinearLayout
+        android:id="@+id/shiftInfoSection"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/toggleSection"
+        android:layout_marginBottom="24dp"
+        android:padding="16dp"
+        android:orientation="vertical"
+        android:visibility="gone"
+        android:background="#1E1E1E"
+        app:cornerRadius="12dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Current Shift"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:textColor="@color/white"
+            android:layout_marginBottom="12dp"/>
+
+        <TextView
+            android:id="@+id/tvShiftInfo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Loading..."
+            android:textSize="16sp"
+            android:textColor="#CCCCCC"
+            android:lineSpacingExtra="8dp"/>
+
+    </LinearLayout>
+
+    <!-- Buttons -->
+    <LinearLayout
+        android:id="@+id/buttonSection"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/shiftInfoSection"
+        android:layout_marginBottom="16dp"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:spacing="12dp">
+
+        <!-- Set End Time Button -->
+        <Button
+            android:id="@+id/btnSetEndTime"
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:text="Set End Time"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:textColor="@color/white"
+            android:backgroundTint="#FF9800"
+            android:enabled="false"
+            app:cornerRadius="12dp"
+            android:layout_marginBottom="12dp"/>
+
+        <!-- Access Chat Button -->
+        <Button
+            android:id="@+id/btnAccessChat"
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:text="On-Duty Chat"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:textColor="@color/white"
+            android:backgroundTint="#2196F3"
+            app:cornerRadius="12dp"
+            android:visibility="gone"
+            android:layout_marginBottom="12dp"/>
+
+        <!-- Back to Home Button -->
+        <Button
+            android:id="@+id/btnBackToHome"
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:text="Back to Home"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:textColor="@color/white"
+            android:backgroundTint="#757575"
+            app:cornerRadius="12dp"/>
+
+    </LinearLayout>
+
+</RelativeLayout>
+

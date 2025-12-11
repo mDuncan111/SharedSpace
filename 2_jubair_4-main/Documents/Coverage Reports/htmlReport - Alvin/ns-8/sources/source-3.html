@@ -1,0 +1,335 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > RAOnDutyChatWebSocketServer</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">coms309.sharedspace.websocket</a>
+</div>
+
+<h1>Coverage Summary for Class: RAOnDutyChatWebSocketServer (coms309.sharedspace.websocket)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">RAOnDutyChatWebSocketServer</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    18.2%
+  </span>
+  <span class="absValue">
+    (2/11)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/46)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    5.4%
+  </span>
+  <span class="absValue">
+    (5/93)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package coms309.sharedspace.websocket;
+&nbsp;
+&nbsp;import com.fasterxml.jackson.databind.ObjectMapper;
+&nbsp;import coms309.sharedspace.model.ChatRoom;
+&nbsp;import coms309.sharedspace.model.Message;
+&nbsp;import coms309.sharedspace.model.User;
+&nbsp;import coms309.sharedspace.repository.ChatRoomRepository;
+&nbsp;import coms309.sharedspace.repository.MessageRepository;
+&nbsp;import coms309.sharedspace.repository.UserRepository;
+&nbsp;import org.springframework.beans.factory.annotation.Autowired;
+&nbsp;import org.springframework.stereotype.Component;
+&nbsp;import org.springframework.web.socket.CloseStatus;
+&nbsp;import org.springframework.web.socket.TextMessage;
+&nbsp;import org.springframework.web.socket.WebSocketSession;
+&nbsp;import org.springframework.web.socket.handler.TextWebSocketHandler;
+&nbsp;
+&nbsp;import java.io.IOException;
+&nbsp;import java.time.LocalDateTime;
+&nbsp;import java.util.*;
+&nbsp;
+&nbsp;@Component
+<b class="fc">&nbsp;public class RAOnDutyChatWebSocketServer extends TextWebSocketHandler {</b>
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private ChatRoomRepository chatRoomRepository;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private MessageRepository messageRepository;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private UserRepository userRepository;
+&nbsp;
+&nbsp;    // Maps to track connected RA sessions
+<b class="fc">&nbsp;    private static final Map&lt;String, WebSocketSession&gt; raOnDutySessions = Collections.synchronizedMap(new HashMap&lt;&gt;());</b>
+<b class="fc">&nbsp;    private static final Map&lt;String, Long&gt; sessionToUserIdMap = Collections.synchronizedMap(new HashMap&lt;&gt;());</b>
+<b class="fc">&nbsp;    private static final Map&lt;String, Long&gt; sessionToChatRoomIdMap = Collections.synchronizedMap(new HashMap&lt;&gt;());</b>
+&nbsp;
+<b class="fc">&nbsp;    private final ObjectMapper objectMapper = new ObjectMapper();</b>
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public void afterConnectionEstablished(WebSocketSession session) throws Exception {
+<b class="nc">&nbsp;        String sessionId = session.getId();</b>
+<b class="nc">&nbsp;        String query = session.getUri().getQuery();</b>
+&nbsp;
+&nbsp;        // Extract userId and chatRoomId from query parameters
+<b class="nc">&nbsp;        Long userId = null;</b>
+<b class="nc">&nbsp;        Long chatRoomId = null;</b>
+&nbsp;
+<b class="nc">&nbsp;        if (query != null) {</b>
+<b class="nc">&nbsp;            String[] params = query.split(&quot;&amp;&quot;);</b>
+<b class="nc">&nbsp;            for (String param : params) {</b>
+<b class="nc">&nbsp;                String[] keyValue = param.split(&quot;=&quot;);</b>
+<b class="nc">&nbsp;                if (keyValue.length == 2) {</b>
+<b class="nc">&nbsp;                    if (&quot;userId&quot;.equals(keyValue[0])) {</b>
+<b class="nc">&nbsp;                        userId = Long.parseLong(keyValue[1]);</b>
+<b class="nc">&nbsp;                    } else if (&quot;chatRoomId&quot;.equals(keyValue[0])) {</b>
+<b class="nc">&nbsp;                        chatRoomId = Long.parseLong(keyValue[1]);</b>
+&nbsp;                    }
+&nbsp;                }
+&nbsp;            }
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        if (userId == null || chatRoomId == null) {</b>
+&nbsp;            session.close();
+&nbsp;            return;
+&nbsp;        }
+&nbsp;
+&nbsp;        // Verify user is authorized
+<b class="nc">&nbsp;        Optional&lt;User&gt; userOptional = userRepository.findById(userId);</b>
+<b class="nc">&nbsp;        if (userOptional.isEmpty()) {</b>
+&nbsp;            session.close();
+&nbsp;            return;
+&nbsp;        }
+&nbsp;
+&nbsp;        // Verify chat room exists and is for RA On-Duty
+<b class="nc">&nbsp;        Optional&lt;ChatRoom&gt; chatRoomOptional = chatRoomRepository.findById(chatRoomId);</b>
+<b class="nc">&nbsp;        if (chatRoomOptional.isEmpty() || !chatRoomOptional.get().isRAChat()) {</b>
+&nbsp;            session.close();
+&nbsp;            return;
+&nbsp;        }
+&nbsp;
+&nbsp;        // Register session
+<b class="nc">&nbsp;        raOnDutySessions.put(sessionId, session);</b>
+<b class="nc">&nbsp;        sessionToUserIdMap.put(sessionId, userId);</b>
+<b class="nc">&nbsp;        sessionToChatRoomIdMap.put(sessionId, chatRoomId);</b>
+&nbsp;
+&nbsp;        // Send notification to all connected RAs
+<b class="nc">&nbsp;        broadcastToRAs(&quot;RA_JOINED&quot;, userId, &quot;RA &quot; + userOptional.get().getName() + &quot; joined the on-duty chat&quot;);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    protected void handleTextMessage(WebSocketSession session, TextMessage message) throws Exception {
+<b class="nc">&nbsp;        String sessionId = session.getId();</b>
+<b class="nc">&nbsp;        Long userId = sessionToUserIdMap.get(sessionId);</b>
+<b class="nc">&nbsp;        Long chatRoomId = sessionToChatRoomIdMap.get(sessionId);</b>
+&nbsp;
+<b class="nc">&nbsp;        if (userId == null || chatRoomId == null) {</b>
+&nbsp;            session.close();
+&nbsp;            return;
+&nbsp;        }
+&nbsp;
+&nbsp;        try {
+<b class="nc">&nbsp;            Map&lt;String, Object&gt; payload = objectMapper.readValue(message.getPayload(), Map.class);</b>
+<b class="nc">&nbsp;            String messageType = (String) payload.get(&quot;type&quot;);</b>
+&nbsp;
+<b class="nc">&nbsp;            if (&quot;CHAT_MESSAGE&quot;.equals(messageType)) {</b>
+<b class="nc">&nbsp;                handleChatMessage(session, userId, chatRoomId, payload);</b>
+<b class="nc">&nbsp;            } else if (&quot;TYPING&quot;.equals(messageType)) {</b>
+<b class="nc">&nbsp;                handleTypingIndicator(userId, chatRoomId, payload);</b>
+&nbsp;            }
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            System.err.println(&quot;Error handling RA on-duty chat message: &quot; + e.getMessage());</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    private void handleChatMessage(WebSocketSession session, Long userId, Long chatRoomId, Map&lt;String, Object&gt; payload) throws IOException {
+<b class="nc">&nbsp;        Optional&lt;User&gt; userOptional = userRepository.findById(userId);</b>
+<b class="nc">&nbsp;        Optional&lt;ChatRoom&gt; chatRoomOptional = chatRoomRepository.findById(chatRoomId);</b>
+&nbsp;
+<b class="nc">&nbsp;        if (userOptional.isEmpty() || chatRoomOptional.isEmpty()) {</b>
+&nbsp;            return;
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        User user = userOptional.get();</b>
+<b class="nc">&nbsp;        ChatRoom chatRoom = chatRoomOptional.get();</b>
+<b class="nc">&nbsp;        String messageContent = (String) payload.get(&quot;content&quot;);</b>
+&nbsp;
+<b class="nc">&nbsp;        if (messageContent == null || messageContent.trim().isEmpty()) {</b>
+&nbsp;            return;
+&nbsp;        }
+&nbsp;
+&nbsp;        // Create and save message
+<b class="nc">&nbsp;        Message msg = new Message();</b>
+<b class="nc">&nbsp;        msg.setContent(messageContent);</b>
+<b class="nc">&nbsp;        msg.setSender(user);</b>
+<b class="nc">&nbsp;        msg.setChatRoom(chatRoom);</b>
+<b class="nc">&nbsp;        msg.setTimestamp(LocalDateTime.now());</b>
+<b class="nc">&nbsp;        messageRepository.save(msg);</b>
+&nbsp;
+&nbsp;        // Prepare response
+<b class="nc">&nbsp;        Map&lt;String, Object&gt; response = new HashMap&lt;&gt;();</b>
+<b class="nc">&nbsp;        response.put(&quot;type&quot;, &quot;CHAT_MESSAGE&quot;);</b>
+<b class="nc">&nbsp;        response.put(&quot;sender&quot;, user.getName());</b>
+<b class="nc">&nbsp;        response.put(&quot;senderId&quot;, user.getId());</b>
+<b class="nc">&nbsp;        response.put(&quot;content&quot;, messageContent);</b>
+<b class="nc">&nbsp;        response.put(&quot;timestamp&quot;, msg.getTimestamp().toString());</b>
+&nbsp;
+&nbsp;        // Broadcast to all connected RAs
+<b class="nc">&nbsp;        String jsonMessage = objectMapper.writeValueAsString(response);</b>
+<b class="nc">&nbsp;        broadcastToAllRAs(jsonMessage);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    private void handleTypingIndicator(Long userId, Long chatRoomId, Map&lt;String, Object&gt; payload) throws IOException {
+<b class="nc">&nbsp;        Optional&lt;User&gt; userOptional = userRepository.findById(userId);</b>
+<b class="nc">&nbsp;        if (userOptional.isEmpty()) {</b>
+&nbsp;            return;
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        User user = userOptional.get();</b>
+<b class="nc">&nbsp;        Map&lt;String, Object&gt; response = new HashMap&lt;&gt;();</b>
+<b class="nc">&nbsp;        response.put(&quot;type&quot;, &quot;TYPING&quot;);</b>
+<b class="nc">&nbsp;        response.put(&quot;userId&quot;, userId);</b>
+<b class="nc">&nbsp;        response.put(&quot;userName&quot;, user.getName());</b>
+&nbsp;
+<b class="nc">&nbsp;        String jsonMessage = objectMapper.writeValueAsString(response);</b>
+<b class="nc">&nbsp;        broadcastToAllRAs(jsonMessage);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public void afterConnectionClosed(WebSocketSession session, CloseStatus status) throws Exception {
+<b class="nc">&nbsp;        String sessionId = session.getId();</b>
+<b class="nc">&nbsp;        Long userId = sessionToUserIdMap.remove(sessionId);</b>
+&nbsp;
+<b class="nc">&nbsp;        raOnDutySessions.remove(sessionId);</b>
+<b class="nc">&nbsp;        sessionToChatRoomIdMap.remove(sessionId);</b>
+&nbsp;
+<b class="nc">&nbsp;        if (userId != null) {</b>
+<b class="nc">&nbsp;            Optional&lt;User&gt; userOptional = userRepository.findById(userId);</b>
+<b class="nc">&nbsp;            if (userOptional.isPresent()) {</b>
+<b class="nc">&nbsp;                broadcastToRAs(&quot;RA_LEFT&quot;, userId, &quot;RA &quot; + userOptional.get().getName() + &quot; left the on-duty chat&quot;);</b>
+&nbsp;            }
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    private void broadcastToAllRAs(String message) {
+<b class="nc">&nbsp;        for (WebSocketSession session : raOnDutySessions.values()) {</b>
+<b class="nc">&nbsp;            if (session.isOpen()) {</b>
+&nbsp;                try {
+<b class="nc">&nbsp;                    session.sendMessage(new TextMessage(message));</b>
+&nbsp;                } catch (IOException e) {
+<b class="nc">&nbsp;                    System.err.println(&quot;Error broadcasting to RA session: &quot; + e.getMessage());</b>
+&nbsp;                }
+&nbsp;            }
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    private void broadcastToRAs(String eventType, Long userId, String message) throws IOException {
+<b class="nc">&nbsp;        Map&lt;String, Object&gt; response = new HashMap&lt;&gt;();</b>
+<b class="nc">&nbsp;        response.put(&quot;type&quot;, eventType);</b>
+<b class="nc">&nbsp;        response.put(&quot;userId&quot;, userId);</b>
+<b class="nc">&nbsp;        response.put(&quot;message&quot;, message);</b>
+<b class="nc">&nbsp;        response.put(&quot;timestamp&quot;, LocalDateTime.now().toString());</b>
+&nbsp;
+<b class="nc">&nbsp;        String jsonMessage = objectMapper.writeValueAsString(response);</b>
+<b class="nc">&nbsp;        broadcastToAllRAs(jsonMessage);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public static int getConnectedRACount() {
+<b class="nc">&nbsp;        return raOnDutySessions.size();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public static List&lt;Long&gt; getConnectedRAIds() {
+<b class="nc">&nbsp;        List&lt;Long&gt; raIds = new ArrayList&lt;&gt;();</b>
+<b class="nc">&nbsp;        synchronized (sessionToUserIdMap) {</b>
+<b class="nc">&nbsp;            raIds.addAll(sessionToUserIdMap.values());</b>
+<b class="nc">&nbsp;        }</b>
+<b class="nc">&nbsp;        return raIds;</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-04 20:15</div>
+</div>
+</body>
+</html>

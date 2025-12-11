@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#FF000000"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <!-- Header Section with Back Button -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="8dp">
+
+            <TextView
+                android:id="@+id/btnBackFromRAChat"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="16dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:text="@string/back_button"
+                android:textColor="@color/white"
+                android:textSize="32sp"
+                android:textStyle="bold"
+                android:padding="8dp" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/ra_chats"
+                android:textSize="24sp"
+                android:textColor="#A0A0A0"
+                android:gravity="start" />
+
+        </LinearLayout>
+
+        <!-- Main Title -->
+        <TextView
+            android:id="@+id/tvRAChatTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/my_rooms"
+            android:textSize="36sp"
+            android:textColor="#00BCD4"
+            android:textStyle="bold"
+            android:layout_marginBottom="32dp" />
+
+        <!-- Main Container with Border -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="530dp"
+            android:background="@drawable/border_rounded"
+            android:minHeight="400dp"
+            android:orientation="vertical"
+            android:padding="24dp">
+
+            <!-- Instruction Text -->
+            <TextView
+                android:id="@+id/tvInstruction"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/loading_rooms"
+                android:textSize="16sp"
+                android:textColor="#A0A0A0"
+                android:gravity="center"
+                android:layout_marginBottom="32dp" />
+
+            <!-- Rooms Container (will be populated dynamically) -->
+            <LinearLayout
+                android:id="@+id/roomsContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+        </LinearLayout>
+
+        <!-- Info Section -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginTop="24dp"
+            android:padding="16dp"
+            android:background="@drawable/border_rounded_info">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/chat_with_residents"
+                android:textSize="16sp"
+                android:textColor="#00BCD4"
+                android:textStyle="bold"
+                android:layout_marginBottom="8dp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/chat_info_text"
+                android:textSize="14sp"
+                android:textColor="#A0A0A0"
+                android:lineSpacingExtra="4dp" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+</ScrollView>
+
+

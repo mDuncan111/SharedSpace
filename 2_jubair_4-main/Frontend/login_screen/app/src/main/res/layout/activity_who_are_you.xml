@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#121212"
+    android:paddingStart="24dp"
+    android:paddingEnd="24dp">
+
+    <!-- Back button -->
+    <ImageButton
+        android:id="@+id/who_back_btn"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:background="@android:color/transparent"
+        android:src="@android:drawable/ic_media_previous"
+        app:tint="#FFFFFF"
+        android:contentDescription="Back"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        android:layout_marginTop="16dp"/>
+
+    <!-- Logo -->
+    <ImageView
+        android:id="@+id/main_logo"
+        android:layout_width="120dp"
+        android:layout_height="120dp"
+        android:layout_marginTop="60dp"
+        android:src="@drawable/shapes_logo"
+        android:contentDescription="App logo"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+
+    <TextView
+        android:id="@+id/who_title"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:text="Who Are You?"
+        android:textColor="#00D0FF"
+        android:textStyle="bold"
+        android:textSize="36sp"
+        android:gravity="center"
+        app:layout_constraintTop_toBottomOf="@id/main_logo"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="12dp" />
+
+    <EditText
+        android:id="@+id/name_edt"
+        android:layout_width="0dp"
+        android:layout_height="56dp"
+        android:hint="Enter your Name"
+        android:background="#2D2D2D"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:textColor="#FFFFFF"
+        android:textColorHint="#666666"
+        android:inputType="textPersonName"
+        app:layout_constraintTop_toBottomOf="@id/who_title"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="48dp" />
+
+    <!-- Role buttons -->
+    <LinearLayout
+        android:id="@+id/role_list"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_marginTop="48dp"
+        android:gravity="center"
+        app:layout_constraintTop_toBottomOf="@id/name_edt"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <Button
+            android:id="@+id/role_student"
+            android:layout_width="match_parent"
+            android:layout_height="64dp"
+            android:text="Student"
+            android:textStyle="bold"
+            android:textSize="18sp"
+            android:background="#00E5FF"
+            android:textColor="#000000"
+            android:layout_marginBottom="16dp" />
+
+        <Button
+            android:id="@+id/role_ra"
+            android:layout_width="match_parent"
+            android:layout_height="64dp"
+            android:text="Resident Advisor"
+            android:textStyle="bold"
+            android:textSize="18sp"
+            android:background="@android:color/transparent"
+            android:textColor="#FFFFFF"
+            android:layout_marginBottom="16dp"
+            android:backgroundTintMode="src_over"
+            android:padding="0dp"
+            android:stateListAnimator="@null"
+            android:layout_marginTop="0dp"
+            android:layout_marginStart="0dp" />
+
+        <Button
+            android:id="@+id/role_manager"
+            android:layout_width="match_parent"
+            android:layout_height="64dp"
+            android:text="Resident Manager"
+            android:textStyle="bold"
+            android:textSize="18sp"
+            android:background="@android:color/transparent"
+            android:textColor="#FFFFFF" />
+    </LinearLayout>
+
+    <Button
+        android:id="@+id/register_btn"
+        android:layout_width="0dp"
+        android:layout_height="56dp"
+        android:text="Register"
+        android:textStyle="bold"
+        android:textColor="#FFFFFF"
+        android:textSize="18sp"
+        android:background="#7B68EE"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginBottom="40dp" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

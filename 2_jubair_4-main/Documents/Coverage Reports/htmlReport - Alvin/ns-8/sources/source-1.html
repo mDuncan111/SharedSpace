@@ -1,0 +1,349 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > ChatWebSocketServer</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">coms309.sharedspace.websocket</a>
+</div>
+
+<h1>Coverage Summary for Class: ChatWebSocketServer (coms309.sharedspace.websocket)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">ChatWebSocketServer</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    14.3%
+  </span>
+  <span class="absValue">
+    (2/14)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/40)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    5.4%
+  </span>
+  <span class="absValue">
+    (4/74)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package coms309.sharedspace.websocket;
+&nbsp;
+&nbsp;import jakarta.websocket.*;
+&nbsp;import jakarta.websocket.server.PathParam;
+&nbsp;import jakarta.websocket.server.ServerEndpoint;
+&nbsp;import org.slf4j.Logger;
+&nbsp;import org.slf4j.LoggerFactory;
+&nbsp;import org.springframework.stereotype.Component;
+&nbsp;
+&nbsp;import java.io.IOException;
+&nbsp;import java.util.HashMap;
+&nbsp;import java.util.Map;
+&nbsp;import java.util.Set;
+&nbsp;import java.util.concurrent.ConcurrentHashMap;
+&nbsp;
+&nbsp;@Component
+&nbsp;@ServerEndpoint(&quot;/chat/{chatRoomId}/{userEmail}&quot;)
+<b class="fc">&nbsp;public class ChatWebSocketServer {</b>
+&nbsp;
+<b class="fc">&nbsp;    private static final Logger logger = LoggerFactory.getLogger(ChatWebSocketServer.class);</b>
+&nbsp;
+&nbsp;    // Store sessions: key = chatRoomId, value = map of userEmail -&gt; Session
+<b class="fc">&nbsp;    private static Map&lt;Long, Map&lt;String, Session&gt;&gt; chatRoomSessions = new ConcurrentHashMap&lt;&gt;();</b>
+&nbsp;
+&nbsp;    // Store user to chatRoom mapping: key = userEmail, value = set of chatRoomIds
+<b class="fc">&nbsp;    private static Map&lt;String, Set&lt;Long&gt;&gt; userChatRooms = new ConcurrentHashMap&lt;&gt;();</b>
+&nbsp;
+&nbsp;    @OnOpen
+&nbsp;    public void onOpen(Session session, @PathParam(&quot;chatRoomId&quot;) Long chatRoomId, @PathParam(&quot;userEmail&quot;) String userEmail)
+&nbsp;            throws IOException {
+&nbsp;
+<b class="nc">&nbsp;        logger.info(&quot;Chat WebSocket opened for user: {} in chatRoom: {}&quot;, userEmail, chatRoomId);</b>
+&nbsp;
+&nbsp;        // Add session to chatRoom
+<b class="nc">&nbsp;        chatRoomSessions.computeIfAbsent(chatRoomId, k -&gt; new ConcurrentHashMap&lt;&gt;()).put(userEmail, session);</b>
+&nbsp;
+&nbsp;        // Add chatRoom to user&#39;s list
+<b class="nc">&nbsp;        userChatRooms.computeIfAbsent(userEmail, k -&gt; ConcurrentHashMap.newKeySet()).add(chatRoomId);</b>
+&nbsp;
+&nbsp;        try {
+<b class="nc">&nbsp;            session.getBasicRemote().sendText(</b>
+&nbsp;                    &quot;{\&quot;type\&quot;:\&quot;connection\&quot;,\&quot;message\&quot;:\&quot;Connected to chat room &quot; + chatRoomId + &quot;\&quot;,\&quot;chatRoomId\&quot;:&quot; + chatRoomId + &quot;}&quot;
+&nbsp;            );
+&nbsp;        } catch (IOException e) {
+<b class="nc">&nbsp;            logger.error(&quot;Error sending connection confirmation to {}: {}&quot;, userEmail, e.getMessage());</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Notify other users in the room that this user joined
+<b class="nc">&nbsp;        String joinMessage = String.format(</b>
+&nbsp;                &quot;{\&quot;type\&quot;:\&quot;user_joined\&quot;,\&quot;userEmail\&quot;:\&quot;%s\&quot;,\&quot;chatRoomId\&quot;:%d}&quot;,
+&nbsp;                userEmail,
+&nbsp;                chatRoomId
+&nbsp;        );
+<b class="nc">&nbsp;        broadcastToChatRoom(chatRoomId, joinMessage, userEmail);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @OnMessage
+&nbsp;    public void onMessage(String message, Session session, @PathParam(&quot;chatRoomId&quot;) Long chatRoomId, @PathParam(&quot;userEmail&quot;) String userEmail)
+&nbsp;            throws IOException {
+&nbsp;
+<b class="nc">&nbsp;        logger.info(&quot;Chat message from {} in room {}: {}&quot;, userEmail, chatRoomId, message);</b>
+&nbsp;
+&nbsp;        // Handle different message types
+<b class="nc">&nbsp;        if (message.startsWith(&quot;{&quot;)) {</b>
+&nbsp;            // JSON formatted message
+&nbsp;            try {
+&nbsp;                // Parse the message to extract content and type
+<b class="nc">&nbsp;                String content = extractJsonField(message, &quot;content&quot;);</b>
+<b class="nc">&nbsp;                String type = extractJsonField(message, &quot;type&quot;);</b>
+&nbsp;
+<b class="nc">&nbsp;                if (&quot;typing&quot;.equals(type)) {</b>
+&nbsp;                    // Broadcast typing indicator
+<b class="nc">&nbsp;                    String typingMessage = String.format(</b>
+&nbsp;                            &quot;{\&quot;type\&quot;:\&quot;typing\&quot;,\&quot;userEmail\&quot;:\&quot;%s\&quot;,\&quot;chatRoomId\&quot;:%d}&quot;,
+&nbsp;                            userEmail,
+&nbsp;                            chatRoomId
+&nbsp;                    );
+<b class="nc">&nbsp;                    broadcastToChatRoom(chatRoomId, typingMessage, userEmail);</b>
+<b class="nc">&nbsp;                } else if (&quot;message&quot;.equals(type)) {</b>
+&nbsp;                    // Broadcast actual message to all users in chat room
+<b class="nc">&nbsp;                    String broadcastMessage = String.format(</b>
+&nbsp;                            &quot;{\&quot;type\&quot;:\&quot;message\&quot;,\&quot;userEmail\&quot;:\&quot;%s\&quot;,\&quot;content\&quot;:\&quot;%s\&quot;,\&quot;chatRoomId\&quot;:%d,\&quot;timestamp\&quot;:\&quot;%s\&quot;}&quot;,
+&nbsp;                            userEmail,
+<b class="nc">&nbsp;                            content.replace(&quot;\&quot;&quot;, &quot;\\\&quot;&quot;),</b>
+&nbsp;                            chatRoomId,
+<b class="nc">&nbsp;                            java.time.LocalDateTime.now().toString()</b>
+&nbsp;                    );
+<b class="nc">&nbsp;                    broadcastToChatRoom(chatRoomId, broadcastMessage, null);</b>
+&nbsp;                }
+&nbsp;            } catch (Exception e) {
+<b class="nc">&nbsp;                logger.error(&quot;Error processing JSON message: {}&quot;, e.getMessage());</b>
+&nbsp;            }
+&nbsp;        } else {
+&nbsp;            // Plain text message - broadcast to all users in chat room
+<b class="nc">&nbsp;            String broadcastMessage = String.format(</b>
+&nbsp;                    &quot;{\&quot;type\&quot;:\&quot;message\&quot;,\&quot;userEmail\&quot;:\&quot;%s\&quot;,\&quot;content\&quot;:\&quot;%s\&quot;,\&quot;chatRoomId\&quot;:%d,\&quot;timestamp\&quot;:\&quot;%s\&quot;}&quot;,
+&nbsp;                    userEmail,
+<b class="nc">&nbsp;                    message.replace(&quot;\&quot;&quot;, &quot;\\\&quot;&quot;),</b>
+&nbsp;                    chatRoomId,
+<b class="nc">&nbsp;                    java.time.LocalDateTime.now().toString()</b>
+&nbsp;            );
+<b class="nc">&nbsp;            broadcastToChatRoom(chatRoomId, broadcastMessage, null);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    @OnClose
+&nbsp;    public void onClose(Session session, @PathParam(&quot;chatRoomId&quot;) Long chatRoomId, @PathParam(&quot;userEmail&quot;) String userEmail)
+&nbsp;            throws IOException {
+&nbsp;
+<b class="nc">&nbsp;        logger.info(&quot;Chat WebSocket closed for user: {} in chatRoom: {}&quot;, userEmail, chatRoomId);</b>
+&nbsp;
+&nbsp;        // Remove session from chatRoom
+<b class="nc">&nbsp;        Map&lt;String, Session&gt; roomSessions = chatRoomSessions.get(chatRoomId);</b>
+<b class="nc">&nbsp;        if (roomSessions != null) {</b>
+<b class="nc">&nbsp;            roomSessions.remove(userEmail);</b>
+<b class="nc">&nbsp;            if (roomSessions.isEmpty()) {</b>
+<b class="nc">&nbsp;                chatRoomSessions.remove(chatRoomId);</b>
+&nbsp;            }
+&nbsp;        }
+&nbsp;
+&nbsp;        // Remove chatRoom from user&#39;s list
+<b class="nc">&nbsp;        Set&lt;Long&gt; userRooms = userChatRooms.get(userEmail);</b>
+<b class="nc">&nbsp;        if (userRooms != null) {</b>
+<b class="nc">&nbsp;            userRooms.remove(chatRoomId);</b>
+<b class="nc">&nbsp;            if (userRooms.isEmpty()) {</b>
+<b class="nc">&nbsp;                userChatRooms.remove(userEmail);</b>
+&nbsp;            }
+&nbsp;        }
+&nbsp;
+&nbsp;        // Notify other users that this user left
+<b class="nc">&nbsp;        String leaveMessage = String.format(</b>
+&nbsp;                &quot;{\&quot;type\&quot;:\&quot;user_left\&quot;,\&quot;userEmail\&quot;:\&quot;%s\&quot;,\&quot;chatRoomId\&quot;:%d}&quot;,
+&nbsp;                userEmail,
+&nbsp;                chatRoomId
+&nbsp;        );
+<b class="nc">&nbsp;        broadcastToChatRoom(chatRoomId, leaveMessage, null);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @OnError
+&nbsp;    public void onError(Session session, Throwable throwable, @PathParam(&quot;chatRoomId&quot;) Long chatRoomId, @PathParam(&quot;userEmail&quot;) String userEmail) {
+<b class="nc">&nbsp;        logger.error(&quot;Chat WebSocket error for user {} in room {}: {}&quot;, userEmail, chatRoomId, throwable.getMessage());</b>
+&nbsp;
+&nbsp;        // Clean up
+<b class="nc">&nbsp;        Map&lt;String, Session&gt; roomSessions = chatRoomSessions.get(chatRoomId);</b>
+<b class="nc">&nbsp;        if (roomSessions != null) {</b>
+<b class="nc">&nbsp;            roomSessions.remove(userEmail);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Send message to a specific chat room
+&nbsp;     */
+&nbsp;    public static void sendMessageToChatRoom(Long chatRoomId, String message) {
+<b class="nc">&nbsp;        Map&lt;String, Session&gt; roomSessions = chatRoomSessions.get(chatRoomId);</b>
+<b class="nc">&nbsp;        if (roomSessions != null) {</b>
+<b class="nc">&nbsp;            roomSessions.forEach((userEmail, session) -&gt; {</b>
+&nbsp;                try {
+<b class="nc">&nbsp;                    if (session.isOpen()) {</b>
+<b class="nc">&nbsp;                        session.getBasicRemote().sendText(message);</b>
+&nbsp;                    }
+&nbsp;                } catch (IOException e) {
+<b class="nc">&nbsp;                    logger.error(&quot;Error sending message to {} in room {}: {}&quot;, userEmail, chatRoomId, e.getMessage());</b>
+&nbsp;                }
+&nbsp;            });
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Send message to a specific user in a chat room
+&nbsp;     */
+&nbsp;    public static void sendMessageToUser(Long chatRoomId, String userEmail, String message) {
+<b class="nc">&nbsp;        Map&lt;String, Session&gt; roomSessions = chatRoomSessions.get(chatRoomId);</b>
+<b class="nc">&nbsp;        if (roomSessions != null) {</b>
+<b class="nc">&nbsp;            Session session = roomSessions.get(userEmail);</b>
+<b class="nc">&nbsp;            if (session != null &amp;&amp; session.isOpen()) {</b>
+&nbsp;                try {
+<b class="nc">&nbsp;                    session.getBasicRemote().sendText(message);</b>
+<b class="nc">&nbsp;                    logger.info(&quot;Message sent to user: {} in room: {}&quot;, userEmail, chatRoomId);</b>
+&nbsp;                } catch (IOException e) {
+<b class="nc">&nbsp;                    logger.error(&quot;Error sending message to {}: {}&quot;, userEmail, e.getMessage());</b>
+&nbsp;                }
+&nbsp;            }
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Broadcast message to all users in a chat room except the sender
+&nbsp;     */
+&nbsp;    public static void broadcastToChatRoom(Long chatRoomId, String message, String excludeUserEmail) {
+<b class="nc">&nbsp;        Map&lt;String, Session&gt; roomSessions = chatRoomSessions.get(chatRoomId);</b>
+<b class="nc">&nbsp;        if (roomSessions != null) {</b>
+<b class="nc">&nbsp;            roomSessions.forEach((userEmail, session) -&gt; {</b>
+<b class="nc">&nbsp;                if (excludeUserEmail == null || !userEmail.equals(excludeUserEmail)) {</b>
+&nbsp;                    try {
+<b class="nc">&nbsp;                        if (session.isOpen()) {</b>
+<b class="nc">&nbsp;                            session.getBasicRemote().sendText(message);</b>
+&nbsp;                        }
+&nbsp;                    } catch (IOException e) {
+<b class="nc">&nbsp;                        logger.error(&quot;Error broadcasting to {} in room {}: {}&quot;, userEmail, chatRoomId, e.getMessage());</b>
+&nbsp;                    }
+&nbsp;                }
+&nbsp;            });
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Check if a user is in a chat room
+&nbsp;     */
+&nbsp;    public static boolean isUserInChatRoom(Long chatRoomId, String userEmail) {
+<b class="nc">&nbsp;        Map&lt;String, Session&gt; roomSessions = chatRoomSessions.get(chatRoomId);</b>
+<b class="nc">&nbsp;        return roomSessions != null &amp;&amp; roomSessions.containsKey(userEmail);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get number of active users in a chat room
+&nbsp;     */
+&nbsp;    public static int getActiveUsersCountInChatRoom(Long chatRoomId) {
+<b class="nc">&nbsp;        Map&lt;String, Session&gt; roomSessions = chatRoomSessions.get(chatRoomId);</b>
+<b class="nc">&nbsp;        return roomSessions != null ? roomSessions.size() : 0;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Helper method to extract JSON field value
+&nbsp;     */
+&nbsp;    private String extractJsonField(String json, String fieldName) {
+<b class="nc">&nbsp;        String pattern = &quot;\&quot;&quot; + fieldName + &quot;\&quot;:\&quot;([^\&quot;]+)\&quot;&quot;;</b>
+<b class="nc">&nbsp;        java.util.regex.Matcher matcher = java.util.regex.Pattern.compile(pattern).matcher(json);</b>
+<b class="nc">&nbsp;        if (matcher.find()) {</b>
+<b class="nc">&nbsp;            return matcher.group(1);</b>
+&nbsp;        }
+<b class="nc">&nbsp;        return &quot;&quot;;</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-04 20:15</div>
+</div>
+</body>
+</html>

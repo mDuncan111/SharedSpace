@@ -1,0 +1,526 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > PaymentController</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">coms309.sharedspace.controller</a>
+</div>
+
+<h1>Coverage Summary for Class: PaymentController (coms309.sharedspace.controller)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">PaymentController</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    7.7%
+  </span>
+  <span class="absValue">
+    (1/13)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/28)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0.7%
+  </span>
+  <span class="absValue">
+    (1/141)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package coms309.sharedspace.controller;
+&nbsp;
+&nbsp;import coms309.sharedspace.model.GroceryBill;
+&nbsp;import coms309.sharedspace.model.BillSplit;
+&nbsp;import coms309.sharedspace.model.BillItem;
+&nbsp;import coms309.sharedspace.service.PaymentService;
+&nbsp;import coms309.sharedspace.service.StripePaymentService;
+&nbsp;import coms309.sharedspace.dto.CreateBillRequest;
+&nbsp;import coms309.sharedspace.dto.PaymentRequest;
+&nbsp;import org.springframework.beans.factory.annotation.Autowired;
+&nbsp;import org.springframework.http.ResponseEntity;
+&nbsp;import org.springframework.web.bind.annotation.*;
+&nbsp;
+&nbsp;import java.math.BigDecimal;
+&nbsp;import java.util.HashMap;
+&nbsp;import java.util.List;
+&nbsp;import java.util.Map;
+&nbsp;
+&nbsp;@RestController
+&nbsp;@RequestMapping(&quot;/payments&quot;)
+<b class="fc">&nbsp;public class PaymentController {</b>
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private PaymentService paymentService;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private StripePaymentService stripePaymentService;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * CREATE - Create a new grocery bill with items and participants
+&nbsp;     * POST /payments/bills
+&nbsp;     * Body: {
+&nbsp;     *   &quot;billName&quot;: &quot;Week 1 Groceries&quot;,
+&nbsp;     *   &quot;apartmentId&quot;: 1,
+&nbsp;     *   &quot;items&quot;: [
+&nbsp;     *     {&quot;itemName&quot;: &quot;Milk&quot;, &quot;itemPrice&quot;: 3.99, &quot;quantity&quot;: 2},
+&nbsp;     *     {&quot;itemName&quot;: &quot;Bread&quot;, &quot;itemPrice&quot;: 2.49, &quot;quantity&quot;: 1}
+&nbsp;     *   ],
+&nbsp;     *   &quot;participantIds&quot;: [1, 2, 3]
+&nbsp;     * }
+&nbsp;     */
+&nbsp;    @PostMapping(&quot;/bills&quot;)
+&nbsp;    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; createBill(@RequestBody CreateBillRequest request) {
+<b class="nc">&nbsp;        Map&lt;String, Object&gt; response = new HashMap&lt;&gt;();</b>
+&nbsp;
+&nbsp;        try {
+<b class="nc">&nbsp;            if (request.getBillName() == null || request.getBillName().trim().isEmpty()) {</b>
+<b class="nc">&nbsp;                return ResponseEntity.badRequest().body(Map.of(</b>
+<b class="nc">&nbsp;                        &quot;success&quot;, false,</b>
+&nbsp;                        &quot;message&quot;, &quot;Bill name cannot be empty&quot;
+&nbsp;                ));
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            if (request.getApartmentId() == null) {</b>
+<b class="nc">&nbsp;                return ResponseEntity.badRequest().body(Map.of(</b>
+<b class="nc">&nbsp;                        &quot;success&quot;, false,</b>
+&nbsp;                        &quot;message&quot;, &quot;Apartment ID is required&quot;
+&nbsp;                ));
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            if (request.getItems() == null || request.getItems().isEmpty()) {</b>
+<b class="nc">&nbsp;                return ResponseEntity.badRequest().body(Map.of(</b>
+<b class="nc">&nbsp;                        &quot;success&quot;, false,</b>
+&nbsp;                        &quot;message&quot;, &quot;Bill must have at least one item&quot;
+&nbsp;                ));
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            if (request.getParticipantIds() == null || request.getParticipantIds().isEmpty()) {</b>
+<b class="nc">&nbsp;                return ResponseEntity.badRequest().body(Map.of(</b>
+<b class="nc">&nbsp;                        &quot;success&quot;, false,</b>
+&nbsp;                        &quot;message&quot;, &quot;Bill must have at least one participant&quot;
+&nbsp;                ));
+&nbsp;            }
+&nbsp;
+&nbsp;            // Create bill (using user ID 1 as default creator for now)
+<b class="nc">&nbsp;            GroceryBill bill = paymentService.createBill(</b>
+<b class="nc">&nbsp;                    request.getBillName(),</b>
+<b class="nc">&nbsp;                    request.getApartmentId(),</b>
+<b class="nc">&nbsp;                    1L,</b>
+<b class="nc">&nbsp;                    request.getItems(),</b>
+<b class="nc">&nbsp;                    request.getParticipantIds()</b>
+&nbsp;            );
+&nbsp;
+<b class="nc">&nbsp;            response.put(&quot;success&quot;, true);</b>
+<b class="nc">&nbsp;            response.put(&quot;message&quot;, &quot;Bill created successfully&quot;);</b>
+<b class="nc">&nbsp;            response.put(&quot;billId&quot;, bill.getId());</b>
+<b class="nc">&nbsp;            response.put(&quot;billName&quot;, bill.getBillName());</b>
+<b class="nc">&nbsp;            response.put(&quot;totalAmount&quot;, bill.getTotalAmount());</b>
+<b class="nc">&nbsp;            response.put(&quot;status&quot;, bill.getStatus());</b>
+&nbsp;
+<b class="nc">&nbsp;            return ResponseEntity.ok(response);</b>
+&nbsp;
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            response.put(&quot;success&quot;, false);</b>
+<b class="nc">&nbsp;            response.put(&quot;message&quot;, &quot;Error creating bill: &quot; + e.getMessage());</b>
+<b class="nc">&nbsp;            return ResponseEntity.badRequest().body(response);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * READ - Get all bills for an apartment
+&nbsp;     * GET /payments/apartment/{apartmentId}/bills
+&nbsp;     */
+&nbsp;    @GetMapping(&quot;/apartment/{apartmentId}/bills&quot;)
+&nbsp;    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; getApartmentBills(@PathVariable Long apartmentId) {
+<b class="nc">&nbsp;        Map&lt;String, Object&gt; response = new HashMap&lt;&gt;();</b>
+&nbsp;
+&nbsp;        try {
+<b class="nc">&nbsp;            List&lt;GroceryBill&gt; bills = paymentService.getApartmentBills(apartmentId);</b>
+&nbsp;
+<b class="nc">&nbsp;            response.put(&quot;success&quot;, true);</b>
+<b class="nc">&nbsp;            response.put(&quot;message&quot;, &quot;Bills retrieved successfully&quot;);</b>
+<b class="nc">&nbsp;            response.put(&quot;bills&quot;, bills);</b>
+<b class="nc">&nbsp;            response.put(&quot;totalBills&quot;, bills.size());</b>
+&nbsp;
+<b class="nc">&nbsp;            return ResponseEntity.ok(response);</b>
+&nbsp;
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            response.put(&quot;success&quot;, false);</b>
+<b class="nc">&nbsp;            response.put(&quot;message&quot;, &quot;Error retrieving bills: &quot; + e.getMessage());</b>
+<b class="nc">&nbsp;            return ResponseEntity.badRequest().body(response);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * READ - Get bill details
+&nbsp;     * GET /payments/bills/{billId}
+&nbsp;     */
+&nbsp;    @GetMapping(&quot;/bills/{billId}&quot;)
+&nbsp;    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; getBillDetails(@PathVariable Long billId) {
+<b class="nc">&nbsp;        Map&lt;String, Object&gt; response = new HashMap&lt;&gt;();</b>
+&nbsp;
+&nbsp;        try {
+<b class="nc">&nbsp;            Map&lt;String, Object&gt; billDetails = paymentService.getBillDetails(billId);</b>
+&nbsp;
+<b class="nc">&nbsp;            response.put(&quot;success&quot;, true);</b>
+<b class="nc">&nbsp;            response.put(&quot;message&quot;, &quot;Bill details retrieved successfully&quot;);</b>
+<b class="nc">&nbsp;            response.putAll(billDetails);</b>
+&nbsp;
+<b class="nc">&nbsp;            return ResponseEntity.ok(response);</b>
+&nbsp;
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            response.put(&quot;success&quot;, false);</b>
+<b class="nc">&nbsp;            response.put(&quot;message&quot;, &quot;Error retrieving bill details: &quot; + e.getMessage());</b>
+<b class="nc">&nbsp;            return ResponseEntity.badRequest().body(response);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * UPDATE - Calculate and create splits for a bill
+&nbsp;     * POST /payments/bills/{billId}/calculate-splits
+&nbsp;     */
+&nbsp;    @PostMapping(&quot;/bills/{billId}/calculate-splits&quot;)
+&nbsp;    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; calculateSplits(@PathVariable Long billId) {
+<b class="nc">&nbsp;        Map&lt;String, Object&gt; response = new HashMap&lt;&gt;();</b>
+&nbsp;
+&nbsp;        try {
+<b class="nc">&nbsp;            List&lt;BillSplit&gt; splits = paymentService.calculateSplits(billId);</b>
+&nbsp;
+<b class="nc">&nbsp;            response.put(&quot;success&quot;, true);</b>
+<b class="nc">&nbsp;            response.put(&quot;message&quot;, &quot;Splits calculated successfully&quot;);</b>
+<b class="nc">&nbsp;            response.put(&quot;splits&quot;, splits);</b>
+<b class="nc">&nbsp;            response.put(&quot;totalSplits&quot;, splits.size());</b>
+&nbsp;
+<b class="nc">&nbsp;            return ResponseEntity.ok(response);</b>
+&nbsp;
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            response.put(&quot;success&quot;, false);</b>
+<b class="nc">&nbsp;            response.put(&quot;message&quot;, &quot;Error calculating splits: &quot; + e.getMessage());</b>
+<b class="nc">&nbsp;            return ResponseEntity.badRequest().body(response);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * UPDATE - Add item to existing bill
+&nbsp;     * POST /payments/bills/{billId}/add-item
+&nbsp;     * Body: {
+&nbsp;     *   &quot;itemName&quot;: &quot;Cheese&quot;,
+&nbsp;     *   &quot;itemPrice&quot;: 5.99,
+&nbsp;     *   &quot;quantity&quot;: 1
+&nbsp;     * }
+&nbsp;     */
+&nbsp;    @PostMapping(&quot;/bills/{billId}/add-item&quot;)
+&nbsp;    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; addItemToBill(
+&nbsp;            @PathVariable Long billId,
+&nbsp;            @RequestBody Map&lt;String, Object&gt; request) {
+&nbsp;
+<b class="nc">&nbsp;        Map&lt;String, Object&gt; response = new HashMap&lt;&gt;();</b>
+&nbsp;
+&nbsp;        try {
+<b class="nc">&nbsp;            String itemName = (String) request.get(&quot;itemName&quot;);</b>
+<b class="nc">&nbsp;            BigDecimal itemPrice = new BigDecimal(request.get(&quot;itemPrice&quot;).toString());</b>
+<b class="nc">&nbsp;            Integer quantity = ((Number) request.get(&quot;quantity&quot;)).intValue();</b>
+&nbsp;
+<b class="nc">&nbsp;            BillItem item = paymentService.addItemToBill(billId, itemName, itemPrice, quantity);</b>
+&nbsp;
+<b class="nc">&nbsp;            response.put(&quot;success&quot;, true);</b>
+<b class="nc">&nbsp;            response.put(&quot;message&quot;, &quot;Item added successfully&quot;);</b>
+<b class="nc">&nbsp;            response.put(&quot;item&quot;, item);</b>
+&nbsp;
+<b class="nc">&nbsp;            return ResponseEntity.ok(response);</b>
+&nbsp;
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            response.put(&quot;success&quot;, false);</b>
+<b class="nc">&nbsp;            response.put(&quot;message&quot;, &quot;Error adding item: &quot; + e.getMessage());</b>
+<b class="nc">&nbsp;            return ResponseEntity.badRequest().body(response);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * READ - Get payment status for a bill
+&nbsp;     * GET /payments/bills/{billId}/status
+&nbsp;     */
+&nbsp;    @GetMapping(&quot;/bills/{billId}/status&quot;)
+&nbsp;    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; getBillPaymentStatus(@PathVariable Long billId) {
+<b class="nc">&nbsp;        Map&lt;String, Object&gt; response = new HashMap&lt;&gt;();</b>
+&nbsp;
+&nbsp;        try {
+<b class="nc">&nbsp;            Map&lt;String, Object&gt; status = paymentService.getBillPaymentStatus(billId);</b>
+&nbsp;
+<b class="nc">&nbsp;            response.put(&quot;success&quot;, true);</b>
+<b class="nc">&nbsp;            response.putAll(status);</b>
+&nbsp;
+<b class="nc">&nbsp;            return ResponseEntity.ok(response);</b>
+&nbsp;
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            response.put(&quot;success&quot;, false);</b>
+<b class="nc">&nbsp;            response.put(&quot;message&quot;, &quot;Error retrieving payment status: &quot; + e.getMessage());</b>
+<b class="nc">&nbsp;            return ResponseEntity.badRequest().body(response);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * READ - Get pending splits for a user
+&nbsp;     * GET /payments/users/{userId}/pending-splits
+&nbsp;     */
+&nbsp;    @GetMapping(&quot;/users/{userId}/pending-splits&quot;)
+&nbsp;    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; getPendingSplits(@PathVariable Long userId) {
+<b class="nc">&nbsp;        Map&lt;String, Object&gt; response = new HashMap&lt;&gt;();</b>
+&nbsp;
+&nbsp;        try {
+<b class="nc">&nbsp;            List&lt;BillSplit&gt; splits = paymentService.getPendingSplits(userId);</b>
+&nbsp;
+<b class="nc">&nbsp;            response.put(&quot;success&quot;, true);</b>
+<b class="nc">&nbsp;            response.put(&quot;message&quot;, &quot;Pending splits retrieved successfully&quot;);</b>
+<b class="nc">&nbsp;            response.put(&quot;splits&quot;, splits);</b>
+<b class="nc">&nbsp;            response.put(&quot;totalPending&quot;, splits.size());</b>
+&nbsp;
+<b class="nc">&nbsp;            return ResponseEntity.ok(response);</b>
+&nbsp;
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            response.put(&quot;success&quot;, false);</b>
+<b class="nc">&nbsp;            response.put(&quot;message&quot;, &quot;Error retrieving pending splits: &quot; + e.getMessage());</b>
+<b class="nc">&nbsp;            return ResponseEntity.badRequest().body(response);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * CREATE - Process payment for a split via Stripe
+&nbsp;     * POST /payments/process
+&nbsp;     * Body: {
+&nbsp;     *   &quot;splitId&quot;: 1,
+&nbsp;     *   &quot;stripeToken&quot;: &quot;tok_visa&quot;,
+&nbsp;     *   &quot;amount&quot;: 25.00
+&nbsp;     * }
+&nbsp;     */
+&nbsp;    @PostMapping(&quot;/process&quot;)
+&nbsp;    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; processPayment(@RequestBody PaymentRequest paymentRequest) {
+<b class="nc">&nbsp;        Map&lt;String, Object&gt; response = new HashMap&lt;&gt;();</b>
+&nbsp;
+&nbsp;        try {
+<b class="nc">&nbsp;            if (paymentRequest.getSplitId() == null) {</b>
+<b class="nc">&nbsp;                return ResponseEntity.badRequest().body(Map.of(</b>
+<b class="nc">&nbsp;                        &quot;success&quot;, false,</b>
+&nbsp;                        &quot;message&quot;, &quot;Split ID is required&quot;
+&nbsp;                ));
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            if (paymentRequest.getStripeToken() == null || paymentRequest.getStripeToken().isEmpty()) {</b>
+<b class="nc">&nbsp;                return ResponseEntity.badRequest().body(Map.of(</b>
+<b class="nc">&nbsp;                        &quot;success&quot;, false,</b>
+&nbsp;                        &quot;message&quot;, &quot;Stripe token is required&quot;
+&nbsp;                ));
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            if (paymentRequest.getAmount() == null) {</b>
+<b class="nc">&nbsp;                return ResponseEntity.badRequest().body(Map.of(</b>
+<b class="nc">&nbsp;                        &quot;success&quot;, false,</b>
+&nbsp;                        &quot;message&quot;, &quot;Amount is required&quot;
+&nbsp;                ));
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            Map&lt;String, Object&gt; paymentResult = stripePaymentService.processPayment(paymentRequest);</b>
+&nbsp;
+<b class="nc">&nbsp;            if ((Boolean) paymentResult.get(&quot;success&quot;)) {</b>
+<b class="nc">&nbsp;                return ResponseEntity.ok(paymentResult);</b>
+&nbsp;            } else {
+<b class="nc">&nbsp;                return ResponseEntity.badRequest().body(paymentResult);</b>
+&nbsp;            }
+&nbsp;
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            response.put(&quot;success&quot;, false);</b>
+<b class="nc">&nbsp;            response.put(&quot;message&quot;, &quot;Error processing payment: &quot; + e.getMessage());</b>
+<b class="nc">&nbsp;            return ResponseEntity.badRequest().body(response);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * READ - Verify payment status
+&nbsp;     * GET /payments/verify/{paymentIntentId}
+&nbsp;     */
+&nbsp;    @GetMapping(&quot;/verify/{paymentIntentId}&quot;)
+&nbsp;    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; verifyPayment(@PathVariable String paymentIntentId) {
+<b class="nc">&nbsp;        Map&lt;String, Object&gt; response = new HashMap&lt;&gt;();</b>
+&nbsp;
+&nbsp;        try {
+<b class="nc">&nbsp;            Map&lt;String, Object&gt; verifyResult = stripePaymentService.verifyPaymentStatus(paymentIntentId);</b>
+<b class="nc">&nbsp;            response.put(&quot;success&quot;, true);</b>
+<b class="nc">&nbsp;            response.putAll(verifyResult);</b>
+&nbsp;
+<b class="nc">&nbsp;            return ResponseEntity.ok(response);</b>
+&nbsp;
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            response.put(&quot;success&quot;, false);</b>
+<b class="nc">&nbsp;            response.put(&quot;message&quot;, &quot;Error verifying payment: &quot; + e.getMessage());</b>
+<b class="nc">&nbsp;            return ResponseEntity.badRequest().body(response);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * UPDATE - Retry failed payment
+&nbsp;     * POST /payments/retry/{splitId}
+&nbsp;     * Body: {
+&nbsp;     *   &quot;stripeToken&quot;: &quot;tok_visa&quot;,
+&nbsp;     *   &quot;amount&quot;: 25.00
+&nbsp;     * }
+&nbsp;     */
+&nbsp;    @PostMapping(&quot;/retry/{splitId}&quot;)
+&nbsp;    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; retryPayment(
+&nbsp;            @PathVariable Long splitId,
+&nbsp;            @RequestBody PaymentRequest paymentRequest) {
+&nbsp;
+<b class="nc">&nbsp;        Map&lt;String, Object&gt; response = new HashMap&lt;&gt;();</b>
+&nbsp;
+&nbsp;        try {
+<b class="nc">&nbsp;            paymentRequest.setSplitId(splitId);</b>
+<b class="nc">&nbsp;            Map&lt;String, Object&gt; retryResult = stripePaymentService.retryFailedPayment(splitId, paymentRequest);</b>
+&nbsp;
+<b class="nc">&nbsp;            if ((Boolean) retryResult.get(&quot;success&quot;)) {</b>
+<b class="nc">&nbsp;                return ResponseEntity.ok(retryResult);</b>
+&nbsp;            } else {
+<b class="nc">&nbsp;                return ResponseEntity.badRequest().body(retryResult);</b>
+&nbsp;            }
+&nbsp;
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            response.put(&quot;success&quot;, false);</b>
+<b class="nc">&nbsp;            response.put(&quot;message&quot;, &quot;Error retrying payment: &quot; + e.getMessage());</b>
+<b class="nc">&nbsp;            return ResponseEntity.badRequest().body(response);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * UPDATE - Refund a payment
+&nbsp;     * POST /payments/refund/{splitId}
+&nbsp;     */
+&nbsp;    @PostMapping(&quot;/refund/{splitId}&quot;)
+&nbsp;    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; refundPayment(@PathVariable Long splitId) {
+<b class="nc">&nbsp;        Map&lt;String, Object&gt; response = new HashMap&lt;&gt;();</b>
+&nbsp;
+&nbsp;        try {
+<b class="nc">&nbsp;            Map&lt;String, Object&gt; refundResult = stripePaymentService.refundPayment(splitId);</b>
+&nbsp;
+<b class="nc">&nbsp;            if ((Boolean) refundResult.get(&quot;success&quot;)) {</b>
+<b class="nc">&nbsp;                return ResponseEntity.ok(refundResult);</b>
+&nbsp;            } else {
+<b class="nc">&nbsp;                return ResponseEntity.badRequest().body(refundResult);</b>
+&nbsp;            }
+&nbsp;
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            response.put(&quot;success&quot;, false);</b>
+<b class="nc">&nbsp;            response.put(&quot;message&quot;, &quot;Error processing refund: &quot; + e.getMessage());</b>
+<b class="nc">&nbsp;            return ResponseEntity.badRequest().body(response);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * DELETE - Cancel a bill
+&nbsp;     * DELETE /payments/bills/{billId}
+&nbsp;     */
+&nbsp;    @DeleteMapping(&quot;/bills/{billId}&quot;)
+&nbsp;    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; cancelBill(@PathVariable Long billId) {
+<b class="nc">&nbsp;        Map&lt;String, Object&gt; response = new HashMap&lt;&gt;();</b>
+&nbsp;
+&nbsp;        try {
+<b class="nc">&nbsp;            GroceryBill bill = paymentService.cancelBill(billId);</b>
+&nbsp;
+<b class="nc">&nbsp;            response.put(&quot;success&quot;, true);</b>
+<b class="nc">&nbsp;            response.put(&quot;message&quot;, &quot;Bill cancelled successfully&quot;);</b>
+<b class="nc">&nbsp;            response.put(&quot;billId&quot;, bill.getId());</b>
+<b class="nc">&nbsp;            response.put(&quot;status&quot;, bill.getStatus());</b>
+&nbsp;
+<b class="nc">&nbsp;            return ResponseEntity.ok(response);</b>
+&nbsp;
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            response.put(&quot;success&quot;, false);</b>
+<b class="nc">&nbsp;            response.put(&quot;message&quot;, &quot;Error cancelling bill: &quot; + e.getMessage());</b>
+<b class="nc">&nbsp;            return ResponseEntity.badRequest().body(response);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-04 20:15</div>
+</div>
+</body>
+</html>

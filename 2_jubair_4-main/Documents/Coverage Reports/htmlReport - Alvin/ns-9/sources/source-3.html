@@ -1,0 +1,130 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > RAOnDutyRepository</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">coms309.sharedspace.repository</a>
+</div>
+
+<h1>Coverage Summary for Class: RAOnDutyRepository (coms309.sharedspace.repository)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+</tr>
+<tr>
+  <td class="name">RAOnDutyRepository</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package coms309.sharedspace.repository;
+&nbsp;
+&nbsp;import coms309.sharedspace.model.RAOnDuty;
+&nbsp;import coms309.sharedspace.model.User;
+&nbsp;import org.springframework.data.jpa.repository.JpaRepository;
+&nbsp;import org.springframework.data.jpa.repository.Query;
+&nbsp;import org.springframework.data.repository.query.Param;
+&nbsp;
+&nbsp;import java.time.LocalDateTime;
+&nbsp;import java.util.List;
+&nbsp;import java.util.Optional;
+&nbsp;
+&nbsp;public interface RAOnDutyRepository extends JpaRepository&lt;RAOnDuty, Long&gt; {
+&nbsp;
+&nbsp;    // Find all on-duty assignments for a specific RA
+&nbsp;    List&lt;RAOnDuty&gt; findByRa(User ra);
+&nbsp;
+&nbsp;    // Find active on-duty assignments
+&nbsp;    List&lt;RAOnDuty&gt; findByStatus(String status);
+&nbsp;
+&nbsp;    // Find on-duty assignments for a specific RA with status
+&nbsp;    List&lt;RAOnDuty&gt; findByRaAndStatus(User ra, String status);
+&nbsp;
+&nbsp;    // Find on-duty assignments created by a specific manager
+&nbsp;    List&lt;RAOnDuty&gt; findByCreatedBy(User createdBy);
+&nbsp;
+&nbsp;    // Find currently active on-duty RAs (where current time is between start and end)
+&nbsp;    @Query(&quot;SELECT r FROM RAOnDuty r WHERE r.startTime &lt;= CURRENT_TIMESTAMP AND r.endTime &gt;= CURRENT_TIMESTAMP AND r.status = &#39;ACTIVE&#39;&quot;)
+&nbsp;    List&lt;RAOnDuty&gt; findCurrentlyOnDutyRAs();
+&nbsp;
+&nbsp;    // Find on-duty assignments within a date range
+&nbsp;    @Query(&quot;SELECT r FROM RAOnDuty r WHERE r.startTime &gt;= :startDate AND r.endTime &lt;= :endDate AND r.status = &#39;ACTIVE&#39;&quot;)
+&nbsp;    List&lt;RAOnDuty&gt; findByDateRange(@Param(&quot;startDate&quot;) LocalDateTime startDate, @Param(&quot;endDate&quot;) LocalDateTime endDate);
+&nbsp;
+&nbsp;    // Find on-duty assignments for a specific RA within a date range
+&nbsp;    @Query(&quot;SELECT r FROM RAOnDuty r WHERE r.ra = :ra AND r.startTime &gt;= :startDate AND r.endTime &lt;= :endDate&quot;)
+&nbsp;    List&lt;RAOnDuty&gt; findByRaAndDateRange(@Param(&quot;ra&quot;) User ra, @Param(&quot;startDate&quot;) LocalDateTime startDate, @Param(&quot;endDate&quot;) LocalDateTime endDate);
+&nbsp;
+&nbsp;    // Find overlapping assignments for a specific RA (to check conflicts)
+&nbsp;    @Query(&quot;SELECT r FROM RAOnDuty r WHERE r.ra = :ra AND r.status = &#39;ACTIVE&#39; AND &quot; +
+&nbsp;            &quot;r.startTime &lt; :endTime AND r.endTime &gt; :startTime&quot;)
+&nbsp;    List&lt;RAOnDuty&gt; findOverlappingAssignments(@Param(&quot;ra&quot;) User ra, @Param(&quot;startTime&quot;) LocalDateTime startTime, @Param(&quot;endTime&quot;) LocalDateTime endTime);
+&nbsp;
+&nbsp;    // Find all past on-duty assignments for an RA (for history)
+&nbsp;    @Query(&quot;SELECT r FROM RAOnDuty r WHERE r.ra = :ra AND r.endTime &lt; CURRENT_TIMESTAMP ORDER BY r.endTime DESC&quot;)
+&nbsp;    List&lt;RAOnDuty&gt; findPastAssignments(@Param(&quot;ra&quot;) User ra);
+&nbsp;
+&nbsp;    // Find all upcoming on-duty assignments for an RA
+&nbsp;    @Query(&quot;SELECT r FROM RAOnDuty r WHERE r.ra = :ra AND r.startTime &gt; CURRENT_TIMESTAMP AND r.status = &#39;ACTIVE&#39; ORDER BY r.startTime ASC&quot;)
+&nbsp;    List&lt;RAOnDuty&gt; findUpcomingAssignments(@Param(&quot;ra&quot;) User ra);
+&nbsp;
+&nbsp;    // Find on-duty assignments by apartment (RAs assigned to a specific apartment)
+&nbsp;    @Query(&quot;SELECT r FROM RAOnDuty r JOIN r.apartments a WHERE a.id = :apartmentId AND r.status = &#39;ACTIVE&#39;&quot;)
+&nbsp;    List&lt;RAOnDuty&gt; findByApartmentId(@Param(&quot;apartmentId&quot;) Long apartmentId);
+&nbsp;
+&nbsp;    // Find current on-duty RA for an apartment
+&nbsp;    @Query(&quot;SELECT r FROM RAOnDuty r JOIN r.apartments a WHERE a.id = :apartmentId AND r.startTime &lt;= CURRENT_TIMESTAMP AND r.endTime &gt;= CURRENT_TIMESTAMP AND r.status = &#39;ACTIVE&#39;&quot;)
+&nbsp;    Optional&lt;RAOnDuty&gt; findCurrentOnDutyRaForApartment(@Param(&quot;apartmentId&quot;) Long apartmentId);
+&nbsp;
+&nbsp;    // Count on-duty assignments for an RA
+&nbsp;    long countByRa(User ra);
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-04 20:15</div>
+</div>
+</body>
+</html>

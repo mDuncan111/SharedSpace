@@ -1,0 +1,323 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > ChoreController</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">coms309.sharedspace.controller</a>
+</div>
+
+<h1>Coverage Summary for Class: ChoreController (coms309.sharedspace.controller)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">ChoreController</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (10/10)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    59.1%
+  </span>
+  <span class="absValue">
+    (26/44)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    85.4%
+  </span>
+  <span class="absValue">
+    (70/82)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package coms309.sharedspace.controller;
+&nbsp;
+&nbsp;import coms309.sharedspace.dto.ChoreDTO;
+&nbsp;import coms309.sharedspace.model.Chore;
+&nbsp;import coms309.sharedspace.model.User;
+&nbsp;import coms309.sharedspace.model.Apartment;
+&nbsp;import coms309.sharedspace.model.Notification;
+&nbsp;import coms309.sharedspace.repository.ChoreRepository;
+&nbsp;import coms309.sharedspace.repository.UserRepository;
+&nbsp;import coms309.sharedspace.repository.ApartmentRepository;
+&nbsp;import coms309.sharedspace.service.NotificationService;
+&nbsp;import org.springframework.beans.factory.annotation.Autowired;
+&nbsp;import org.springframework.http.ResponseEntity;
+&nbsp;import org.springframework.web.bind.annotation.*;
+&nbsp;
+&nbsp;import java.time.LocalDateTime;
+&nbsp;import java.util.List;
+&nbsp;import java.util.Optional;
+&nbsp;import java.util.stream.Collectors;
+&nbsp;
+&nbsp;@RestController
+&nbsp;@RequestMapping(&quot;/chores&quot;)
+<b class="fc">&nbsp;public class ChoreController {</b>
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private ChoreRepository choreRepository;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private UserRepository userRepository;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private ApartmentRepository apartmentRepository;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private NotificationService notificationService;
+&nbsp;
+&nbsp;    // Create a new chore with user
+&nbsp;    @PostMapping(&quot;/user/{email}&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; createChoreWithUser(@PathVariable String email, @RequestBody Chore chore) {
+&nbsp;        // Validation
+<b class="pc">&nbsp;        if (chore.getTitle() == null || chore.getTitle().trim().isEmpty()) {</b>
+<b class="fc">&nbsp;            return ResponseEntity.badRequest().body(&quot;Title cannot be empty&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        if (chore.getDueDate() == null) {</b>
+<b class="fc">&nbsp;            return ResponseEntity.badRequest().body(&quot;Due date is required&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        if (chore.getPoints() &lt;= 0) {</b>
+<b class="fc">&nbsp;            return ResponseEntity.badRequest().body(&quot;Points must be greater than 0&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        Optional&lt;User&gt; userOptional = userRepository.findByEmail(email);</b>
+<b class="pc">&nbsp;        if (userOptional.isEmpty()) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(404).body(&quot;User not found with email: &quot; + email);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        User user = userOptional.get();</b>
+<b class="fc">&nbsp;        Optional&lt;Apartment&gt; apartmentOptional = apartmentRepository.findByRoommateEmail(email);</b>
+<b class="pc">&nbsp;        if (apartmentOptional.isEmpty()) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(404).body(&quot;User is not associated with any apartment&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        chore.setAddedBy(user);</b>
+<b class="fc">&nbsp;        chore.setApartment(apartmentOptional.get());</b>
+<b class="fc">&nbsp;        choreRepository.save(chore);</b>
+&nbsp;
+&nbsp;        // Send notification
+<b class="fc">&nbsp;        String message = user.getName() + &quot; added a new chore: &quot; + chore.getTitle();</b>
+<b class="fc">&nbsp;        notificationService.sendNotificationToRoommates(apartmentOptional.get(), user, message, Notification.NotificationType.CHORE_ADDED);</b>
+&nbsp;
+<b class="fc">&nbsp;        return ResponseEntity.ok(&quot;Chore created successfully&quot;);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // Get chores for a specific apartment
+&nbsp;    @GetMapping(&quot;/{apartmentNumber}&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; getChoresByApartment(@PathVariable String apartmentNumber) {
+<b class="fc">&nbsp;        Optional&lt;Apartment&gt; apartmentOptional = apartmentRepository.findByApartmentNumber(apartmentNumber);</b>
+<b class="pc">&nbsp;        if (apartmentOptional.isEmpty()) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(404).body(&quot;Apartment not found with number: &quot; + apartmentNumber);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        List&lt;Chore&gt; chores = choreRepository.findByApartment(apartmentOptional.get());</b>
+<b class="fc">&nbsp;        List&lt;ChoreDTO&gt; choreDTOs = chores.stream().map(ChoreDTO::new).collect(Collectors.toList());</b>
+<b class="fc">&nbsp;        return ResponseEntity.ok(choreDTOs);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // Get chore by ID
+&nbsp;    @GetMapping(&quot;/id/{id}&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; getChoreById(@PathVariable Long id) {
+<b class="fc">&nbsp;        Optional&lt;Chore&gt; choreOptional = choreRepository.findById(id);</b>
+<b class="fc">&nbsp;        if (choreOptional.isEmpty()) {</b>
+<b class="fc">&nbsp;            return ResponseEntity.status(404).body(&quot;Chore not found with ID: &quot; + id);</b>
+&nbsp;        }
+<b class="fc">&nbsp;        return ResponseEntity.ok(new ChoreDTO(choreOptional.get()));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // Update chore
+&nbsp;    @PutMapping(&quot;/id/{id}&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; updateChore(@PathVariable Long id, @RequestBody Chore updatedChore) {
+<b class="fc">&nbsp;        Optional&lt;Chore&gt; choreOptional = choreRepository.findById(id);</b>
+<b class="pc">&nbsp;        if (choreOptional.isEmpty()) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(404).body(&quot;Chore not found with ID: &quot; + id);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        Chore chore = choreOptional.get();</b>
+&nbsp;
+<b class="pc">&nbsp;        if (updatedChore.getTitle() != null &amp;&amp; !updatedChore.getTitle().trim().isEmpty()) {</b>
+<b class="fc">&nbsp;            chore.setTitle(updatedChore.getTitle());</b>
+&nbsp;        }
+&nbsp;
+<b class="pc">&nbsp;        if (updatedChore.getDescription() != null) {</b>
+<b class="nc">&nbsp;            chore.setDescription(updatedChore.getDescription());</b>
+&nbsp;        }
+&nbsp;
+<b class="pc">&nbsp;        if (updatedChore.getPoints() &gt; 0) {</b>
+<b class="fc">&nbsp;            chore.setPoints(updatedChore.getPoints());</b>
+&nbsp;        }
+&nbsp;
+<b class="pc">&nbsp;        if (updatedChore.getDueDate() != null) {</b>
+<b class="nc">&nbsp;            chore.setDueDate(updatedChore.getDueDate());</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        choreRepository.save(chore);</b>
+<b class="fc">&nbsp;        return ResponseEntity.ok(&quot;Chore updated successfully&quot;);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // Delete chore
+&nbsp;    @DeleteMapping(&quot;/id/{id}&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; deleteChore(@PathVariable Long id) {
+<b class="fc">&nbsp;        Optional&lt;Chore&gt; choreOptional = choreRepository.findById(id);</b>
+<b class="pc">&nbsp;        if (choreOptional.isEmpty()) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(404).body(&quot;Chore not found with ID: &quot; + id);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        Chore chore = choreOptional.get();</b>
+<b class="fc">&nbsp;        choreRepository.delete(chore);</b>
+&nbsp;
+&nbsp;        // Send notification if chore has apartment and createdBy
+<b class="pc">&nbsp;        if (chore.getApartment() != null &amp;&amp; chore.getAddedBy() != null) {</b>
+<b class="fc">&nbsp;            String message = chore.getAddedBy().getName() + &quot; removed a chore: &quot; + chore.getTitle();</b>
+<b class="fc">&nbsp;            notificationService.sendNotificationToRoommates(chore.getApartment(), chore.getAddedBy(), message, Notification.NotificationType.CHORE_REMOVED);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        return ResponseEntity.ok(&quot;Chore deleted successfully&quot;);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // Mark chore as completed
+&nbsp;    @PutMapping(&quot;/id/{id}/complete&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; completeChore(@PathVariable Long id) {
+<b class="fc">&nbsp;        Optional&lt;Chore&gt; choreOptional = choreRepository.findById(id);</b>
+<b class="pc">&nbsp;        if (choreOptional.isEmpty()) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(404).body(&quot;Chore not found with ID: &quot; + id);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        Chore chore = choreOptional.get();</b>
+<b class="fc">&nbsp;        chore.setStatus(&quot;COMPLETED&quot;);</b>
+<b class="fc">&nbsp;        chore.setCompletedDate(LocalDateTime.now());</b>
+<b class="fc">&nbsp;        choreRepository.save(chore);</b>
+&nbsp;
+<b class="fc">&nbsp;        return ResponseEntity.ok(&quot;Chore marked as completed&quot;);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // Get chores for a specific user&#39;s apartment
+&nbsp;    @GetMapping(&quot;/user/{email}&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; getChoresByUser(@PathVariable String email) {
+<b class="fc">&nbsp;        Optional&lt;User&gt; userOptional = userRepository.findByEmail(email);</b>
+<b class="pc">&nbsp;        if (userOptional.isEmpty()) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(404).body(&quot;User not found with email: &quot; + email);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        Optional&lt;Apartment&gt; apartmentOptional = apartmentRepository.findByRoommateEmail(email);</b>
+<b class="pc">&nbsp;        if (apartmentOptional.isEmpty()) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(404).body(&quot;User is not associated with any apartment&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        List&lt;Chore&gt; chores = choreRepository.findByApartment(apartmentOptional.get());</b>
+<b class="fc">&nbsp;        List&lt;ChoreDTO&gt; choreDTOs = chores.stream().map(ChoreDTO::new).collect(Collectors.toList());</b>
+<b class="fc">&nbsp;        return ResponseEntity.ok(choreDTOs);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // Get completed chores for a specific apartment
+&nbsp;    @GetMapping(&quot;/completed/{apartmentNumber}&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; getCompletedChores(@PathVariable String apartmentNumber) {
+<b class="fc">&nbsp;        Optional&lt;Apartment&gt; apartmentOptional = apartmentRepository.findByApartmentNumber(apartmentNumber);</b>
+<b class="pc">&nbsp;        if (apartmentOptional.isEmpty()) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(404).body(&quot;Apartment not found with number: &quot; + apartmentNumber);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        List&lt;Chore&gt; chores = choreRepository.findByApartmentAndStatusOrderByCompletedDateDesc(apartmentOptional.get(), &quot;COMPLETED&quot;);</b>
+<b class="fc">&nbsp;        List&lt;ChoreDTO&gt; choreDTOs = chores.stream().map(ChoreDTO::new).collect(Collectors.toList());</b>
+<b class="fc">&nbsp;        return ResponseEntity.ok(choreDTOs);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // Get pending chores for a specific apartment
+&nbsp;    @GetMapping(&quot;/pending/{apartmentNumber}&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; getPendingChores(@PathVariable String apartmentNumber) {
+<b class="fc">&nbsp;        Optional&lt;Apartment&gt; apartmentOptional = apartmentRepository.findByApartmentNumber(apartmentNumber);</b>
+<b class="pc">&nbsp;        if (apartmentOptional.isEmpty()) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(404).body(&quot;Apartment not found with number: &quot; + apartmentNumber);</b>
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        List&lt;Chore&gt; chores = choreRepository.findByApartmentAndStatusOrderByDueDateAsc(apartmentOptional.get(), &quot;PENDING&quot;);</b>
+<b class="fc">&nbsp;        List&lt;ChoreDTO&gt; choreDTOs = chores.stream().map(ChoreDTO::new).collect(Collectors.toList());</b>
+<b class="fc">&nbsp;        return ResponseEntity.ok(choreDTOs);</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-04 20:15</div>
+</div>
+</body>
+</html>

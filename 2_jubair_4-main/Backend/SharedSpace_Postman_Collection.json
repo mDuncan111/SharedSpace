@@ -1,0 +1,3488 @@
+{
+	"info": {
+		"_postman_id": "sharedspace-api-collection",
+		"name": "SharedSpace API Collection",
+		"description": "Complete API collection for SharedSpace Roommate App",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8080",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "Authentication",
+			"item": [
+				{
+					"name": "Signup",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"John Doe\",\n  \"email\": \"john@example.com\",\n  \"password\": \"password123\",\n  \"role\": \"ROOMMATE\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/signup",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"signup"
+							]
+						}
+					}
+				},
+				{
+					"name": "Login",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"john@example.com\",\n  \"password\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"login"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Users",
+			"item": [
+				{
+					"name": "Get All Users",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/users/all",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"all"
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Apartment Number by Email",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/users/:email/apartment-number",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								":email",
+								"apartment-number"
+							],
+							"variable": [
+								{
+									"key": "email",
+									"value": "john@example.com"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Update User",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"John Updated\",\n  \"password\": \"newpassword123\",\n  \"notifyChores\": true,\n  \"notifyGroceries\": true,\n  \"notifyMaintenance\": true\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/users/:email",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								":email"
+							],
+							"variable": [
+								{
+									"key": "email",
+									"value": "john@example.com"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Delete User",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/users/:email",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								":email"
+							],
+							"variable": [
+								{
+									"key": "email",
+									"value": "john@example.com"
+								}
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Apartments",
+			"item": [
+				{
+					"name": "Create Apartment",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"apartmentNumber\": \"101\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/apartments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"apartments"
+							]
+						}
+					}
+				},
+				{
+					"name": "Get All Apartments",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/apartments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"apartments"
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Apartment by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/apartments/:id",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"apartments",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Apartment by Number",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/apartments/number/:apartmentNumber",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"apartments",
+								"number",
+								":apartmentNumber"
+							],
+							"variable": [
+								{
+									"key": "apartmentNumber",
+									"value": "101"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Update Apartment",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"apartmentNumber\": \"101A\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/apartments/:apartmentNumber",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"apartments",
+								":apartmentNumber"
+							],
+							"variable": [
+								{
+									"key": "apartmentNumber",
+									"value": "101"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Delete Apartment",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/apartments/:apartmentNumber",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"apartments",
+								":apartmentNumber"
+							],
+							"variable": [
+								{
+									"key": "apartmentNumber",
+									"value": "101"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Add Roommate",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/apartments/:apartmentNumber/roommates/:email",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"apartments",
+								":apartmentNumber",
+								"roommates",
+								":email"
+							],
+							"variable": [
+								{
+									"key": "apartmentNumber",
+									"value": "101"
+								},
+								{
+									"key": "email",
+									"value": "john@example.com"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Remove Roommate",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/apartments/:apartmentNumber/roommates/:email",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"apartments",
+								":apartmentNumber",
+								"roommates",
+								":email"
+							],
+							"variable": [
+								{
+									"key": "apartmentNumber",
+									"value": "101"
+								},
+								{
+									"key": "email",
+									"value": "john@example.com"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Roommates",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/apartments/:apartmentNumber/roommates",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"apartments",
+								":apartmentNumber",
+								"roommates"
+							],
+							"variable": [
+								{
+									"key": "apartmentNumber",
+									"value": "101"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Assign RA",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/apartments/:apartmentNumber/ra/:email",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"apartments",
+								":apartmentNumber",
+								"ra",
+								":email"
+							],
+							"variable": [
+								{
+									"key": "apartmentNumber",
+									"value": "101"
+								},
+								{
+									"key": "email",
+									"value": "ra@example.com"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Remove RA",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/apartments/:apartmentNumber/ra",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"apartments",
+								":apartmentNumber",
+								"ra"
+							],
+							"variable": [
+								{
+									"key": "apartmentNumber",
+									"value": "101"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get RA",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/apartments/:apartmentNumber/ra",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"apartments",
+								":apartmentNumber",
+								"ra"
+							],
+							"variable": [
+								{
+									"key": "apartmentNumber",
+									"value": "101"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Apartments by RA",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/apartments/ra/:email",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"apartments",
+								"ra",
+								":email"
+							],
+							"variable": [
+								{
+									"key": "email",
+									"value": "ra@example.com"
+								}
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Chores",
+			"item": [
+				{
+					"name": "Create Chore",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Clean Kitchen\",\n  \"description\": \"Wipe counters and mop floor\",\n  \"dueDate\": \"2025-11-10T18:00:00\",\n  \"points\": 10\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/chores/user/:email",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"chores",
+								"user",
+								":email"
+							],
+							"variable": [
+								{
+									"key": "email",
+									"value": "john@example.com"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Chores by Apartment",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/chores/:apartmentNumber",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"chores",
+								":apartmentNumber"
+							],
+							"variable": [
+								{
+									"key": "apartmentNumber",
+									"value": "101"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Chore by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/chores/id/:id",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"chores",
+								"id",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Chores by User",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/chores/user/:email",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"chores",
+								"user",
+								":email"
+							],
+							"variable": [
+								{
+									"key": "email",
+									"value": "john@example.com"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Completed Chores",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/chores/completed/:apartmentNumber",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"chores",
+								"completed",
+								":apartmentNumber"
+							],
+							"variable": [
+								{
+									"key": "apartmentNumber",
+									"value": "101"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Pending Chores",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/chores/pending/:apartmentNumber",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"chores",
+								"pending",
+								":apartmentNumber"
+							],
+							"variable": [
+								{
+									"key": "apartmentNumber",
+									"value": "101"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Update Chore",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Deep Clean Kitchen\",\n  \"description\": \"Thorough cleaning\",\n  \"points\": 15\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/chores/id/:id",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"chores",
+								"id",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Complete Chore",
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/chores/id/:id/complete",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"chores",
+								"id",
+								":id",
+								"complete"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Delete Chore",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/chores/id/:id",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"chores",
+								"id",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "1"
+								}
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Groceries",
+			"item": [
+				{
+					"name": "Create Grocery Item",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"itemName\": \"Milk\",\n  \"quantity\": 2,\n  \"unit\": \"gallons\",\n  \"notes\": \"Whole milk\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/groceries/user/:email",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"groceries",
+								"user",
+								":email"
+							],
+							"variable": [
+								{
+									"key": "email",
+									"value": "john@example.com"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Grocery by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/groceries/:id",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"groceries",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get All Groceries by Apartment",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/groceries/apartment/:apartmentNumber",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"groceries",
+								"apartment",
+								":apartmentNumber"
+							],
+							"variable": [
+								{
+									"key": "apartmentNumber",
+									"value": "101"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Unpurchased Groceries",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/groceries/unpurchased/:apartmentNumber",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"groceries",
+								"unpurchased",
+								":apartmentNumber"
+							],
+							"variable": [
+								{
+									"key": "apartmentNumber",
+									"value": "101"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Purchased Groceries",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/groceries/purchased/:apartmentNumber",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"groceries",
+								"purchased",
+								":apartmentNumber"
+							],
+							"variable": [
+								{
+									"key": "apartmentNumber",
+									"value": "101"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Update Grocery",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"itemName\": \"Organic Milk\",\n  \"quantity\": 3,\n  \"unit\": \"gallons\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/groceries/:id",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"groceries",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Mark as Purchased",
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/groceries/:id/purchase",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"groceries",
+								":id",
+								"purchase"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Mark as Unpurchased",
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/groceries/:id/unpurchase",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"groceries",
+								":id",
+								"unpurchase"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Delete Grocery",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/groceries/:id",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"groceries",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Delete All Purchased Items",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/groceries/purchased",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"groceries",
+								"purchased"
+							]
+						}
+					}
+				},
+				{
+					"name": "Delete All Groceries",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/groceries",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"groceries"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Calendar",
+			"item": [
+				{
+					"name": "Get Pending Events",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/calendar/apartment/:apartmentNumber/pending",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"calendar",
+								"apartment",
+								":apartmentNumber",
+								"pending"
+							],
+							"variable": [
+								{
+									"key": "apartmentNumber",
+									"value": "101"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get All Events",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/calendar/apartment/:apartmentNumber/all",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"calendar",
+								"apartment",
+								":apartmentNumber",
+								"all"
+							],
+							"variable": [
+								{
+									"key": "apartmentNumber",
+									"value": "101"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Create Calendar Event (RA)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Fire Drill\",\n  \"description\": \"Building fire drill\",\n  \"eventDateTime\": \"2025-11-15T10:00:00\",\n  \"raEmail\": \"ra@example.com\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/calendar/ra/event",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"calendar",
+								"ra",
+								"event"
+							]
+						}
+					}
+				},
+				{
+					"name": "Update Calendar Event (RA)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Updated Fire Drill\",\n  \"description\": \"Rescheduled building fire drill\",\n  \"eventDateTime\": \"2025-11-16T11:00:00\",\n  \"raEmail\": \"ra@example.com\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/calendar/ra/event/:eventId",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"calendar",
+								"ra",
+								"event",
+								":eventId"
+							],
+							"variable": [
+								{
+									"key": "eventId",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get All RA Calendar Events",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/calendar/ra/events?raEmail=ra@example.com",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"calendar",
+								"ra",
+								"events"
+							],
+							"query": [
+								{
+									"key": "raEmail",
+									"value": "ra@example.com"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Delete Calendar Event (RA)",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/calendar/ra/event/:eventId?raEmail=ra@example.com",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"calendar",
+								"ra",
+								"event",
+								":eventId"
+							],
+							"query": [
+								{
+									"key": "raEmail",
+									"value": "ra@example.com"
+								}
+							],
+							"variable": [
+								{
+									"key": "eventId",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Create Calendar Event (Roommate)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Apartment Gathering\",\n  \"description\": \"Let's have a movie night\",\n  \"eventDateTime\": \"2025-11-20T19:00:00\",\n  \"roommateEmail\": \"john@example.com\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/calendar/roommate/event",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"calendar",
+								"roommate",
+								"event"
+							]
+						}
+					}
+				},
+				{
+					"name": "Get All Roommate Calendar Events",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/calendar/roommate/events?roommateEmail=john@example.com",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"calendar",
+								"roommate",
+								"events"
+							],
+							"query": [
+								{
+									"key": "roommateEmail",
+									"value": "john@example.com"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Specific Roommate Calendar Event",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/calendar/roommate/event/:eventId?roommateEmail=john@example.com",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"calendar",
+								"roommate",
+								"event",
+								":eventId"
+							],
+							"query": [
+								{
+									"key": "roommateEmail",
+									"value": "john@example.com"
+								}
+							],
+							"variable": [
+								{
+									"key": "eventId",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Update Roommate Calendar Event",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Updated Movie Night\",\n  \"description\": \"Watch horror movie\",\n  \"eventDateTime\": \"2025-11-21T20:00:00\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/calendar/roommate/event/:eventId?roommateEmail=john@example.com",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"calendar",
+								"roommate",
+								"event",
+								":eventId"
+							],
+							"query": [
+								{
+									"key": "roommateEmail",
+									"value": "john@example.com"
+								}
+							],
+							"variable": [
+								{
+									"key": "eventId",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Delete Roommate Calendar Event",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/calendar/roommate/event/:eventId?roommateEmail=john@example.com",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"calendar",
+								"roommate",
+								"event",
+								":eventId"
+							],
+							"query": [
+								{
+									"key": "roommateEmail",
+									"value": "john@example.com"
+								}
+							],
+							"variable": [
+								{
+									"key": "eventId",
+									"value": "1"
+								}
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Maintenance Requests",
+			"item": [
+				{
+					"name": "Create Maintenance Request",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Leaking Faucet\",\n  \"description\": \"Kitchen sink is dripping\",\n  \"apartmentNumber\": \"101\",\n  \"userEmail\": \"john@example.com\",\n  \"priority\": \"MEDIUM\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/maintenance-requests",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"maintenance-requests"
+							]
+						}
+					}
+				},
+				{
+					"name": "Get All Maintenance Requests",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/maintenance-requests",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"maintenance-requests"
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Maintenance Request by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/maintenance-requests/:id",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"maintenance-requests",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Maintenance Requests by Apartment",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/maintenance-requests/apartment/:apartmentNumber",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"maintenance-requests",
+								"apartment",
+								":apartmentNumber"
+							],
+							"variable": [
+								{
+									"key": "apartmentNumber",
+									"value": "101"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Maintenance Requests by User",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/maintenance-requests/user/:userEmail",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"maintenance-requests",
+								"user",
+								":userEmail"
+							],
+							"variable": [
+								{
+									"key": "userEmail",
+									"value": "john@example.com"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Maintenance Requests by Status",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/maintenance-requests/status/:status",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"maintenance-requests",
+								"status",
+								":status"
+							],
+							"variable": [
+								{
+									"key": "status",
+									"value": "PENDING"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Update Maintenance Request",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Urgent Leaking Faucet\",\n  \"priority\": \"HIGH\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/maintenance-requests/:id",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"maintenance-requests",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Update Maintenance Request Status",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"status\": \"IN_PROGRESS\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/maintenance-requests/:id/status",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"maintenance-requests",
+								":id",
+								"status"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Delete Maintenance Request",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/maintenance-requests/:id",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"maintenance-requests",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "1"
+								}
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Notifications",
+			"item": [
+				{
+					"name": "Get User Notifications",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/notifications/user/:userEmail",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"notifications",
+								"user",
+								":userEmail"
+							],
+							"variable": [
+								{
+									"key": "userEmail",
+									"value": "john@example.com"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Unread Notifications",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/notifications/user/:userEmail/unread",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"notifications",
+								"user",
+								":userEmail",
+								"unread"
+							],
+							"variable": [
+								{
+									"key": "userEmail",
+									"value": "john@example.com"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Mark Notification as Read",
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/notifications/:notificationId/read",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"notifications",
+								":notificationId",
+								"read"
+							],
+							"variable": [
+								{
+									"key": "notificationId",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Mark All Notifications as Read",
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/notifications/user/:userEmail/read-all",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"notifications",
+								"user",
+								":userEmail",
+								"read-all"
+							],
+							"variable": [
+								{
+									"key": "userEmail",
+									"value": "john@example.com"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Delete Notification",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/notifications/:notificationId",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"notifications",
+								":notificationId"
+							],
+							"variable": [
+								{
+									"key": "notificationId",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Notification Settings",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/notifications/settings/:userEmail",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"notifications",
+								"settings",
+								":userEmail"
+							],
+							"variable": [
+								{
+									"key": "userEmail",
+									"value": "john@example.com"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Update Notification Settings",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"john@example.com\",\n  \"notifyChores\": true,\n  \"notifyGroceries\": true,\n  \"notifyMaintenance\": true,\n  \"enableEmailNotifications\": true\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/notifications/settings/:userEmail",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"notifications",
+								"settings",
+								":userEmail"
+							],
+							"variable": [
+								{
+									"key": "userEmail",
+									"value": "john@example.com"
+								}
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Chat",
+			"item": [
+				{
+					"name": "Create Chat Room",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"chatRoomName\": \"Roommate Chat\",\n  \"userIds\": [1, 2, 3]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/chat/create-room",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"chat",
+								"create-room"
+							]
+						}
+					}
+				},
+				{
+					"name": "Get All Chat Rooms",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/chat/all",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"chat",
+								"all"
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Chat Room",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/chat/:chatRoomId",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"chat",
+								":chatRoomId"
+							],
+							"variable": [
+								{
+									"key": "chatRoomId",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get User Chat Rooms",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/chat/user/:userId",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"chat",
+								"user",
+								":userId"
+							],
+							"variable": [
+								{
+									"key": "userId",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Add User to Chat Room",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/chat/:chatRoomId/add-user/:userId",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"chat",
+								":chatRoomId",
+								"add-user",
+								":userId"
+							],
+							"variable": [
+								{
+									"key": "chatRoomId",
+									"value": "1"
+								},
+								{
+									"key": "userId",
+									"value": "4"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Remove User from Chat Room",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/chat/:chatRoomId/remove-user/:userId",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"chat",
+								":chatRoomId",
+								"remove-user",
+								":userId"
+							],
+							"variable": [
+								{
+									"key": "chatRoomId",
+									"value": "1"
+								},
+								{
+									"key": "userId",
+									"value": "4"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Send Message",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"userId\": 1,\n  \"content\": \"Hello everyone!\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/chat/:chatRoomId/send-message",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"chat",
+								":chatRoomId",
+								"send-message"
+							],
+							"variable": [
+								{
+									"key": "chatRoomId",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Messages",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/chat/:chatRoomId/messages",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"chat",
+								":chatRoomId",
+								"messages"
+							],
+							"variable": [
+								{
+									"key": "chatRoomId",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Mark Message as Read",
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/chat/message/:messageId/read",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"chat",
+								"message",
+								":messageId",
+								"read"
+							],
+							"variable": [
+								{
+									"key": "messageId",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Delete Chat Room",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/chat/:chatRoomId",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"chat",
+								":chatRoomId"
+							],
+							"variable": [
+								{
+									"key": "chatRoomId",
+									"value": "1"
+								}
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Payments",
+			"item": [
+				{
+					"name": "Create Bill",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"billName\": \"Week 1 Groceries\",\n  \"apartmentId\": 1,\n  \"items\": [\n    {\n      \"itemName\": \"Milk\",\n      \"itemPrice\": 3.99,\n      \"quantity\": 2\n    },\n    {\n      \"itemName\": \"Bread\",\n      \"itemPrice\": 2.49,\n      \"quantity\": 1\n    }\n  ],\n  \"participantIds\": [1, 2, 3]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/payments/bills",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"payments",
+								"bills"
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Apartment Bills",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/payments/apartment/:apartmentId/bills",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"payments",
+								"apartment",
+								":apartmentId",
+								"bills"
+							],
+							"variable": [
+								{
+									"key": "apartmentId",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Bill Details",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/payments/bills/:billId",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"payments",
+								"bills",
+								":billId"
+							],
+							"variable": [
+								{
+									"key": "billId",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Calculate Splits",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/payments/bills/:billId/calculate-splits",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"payments",
+								"bills",
+								":billId",
+								"calculate-splits"
+							],
+							"variable": [
+								{
+									"key": "billId",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Add Item to Bill",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"itemName\": \"Cheese\",\n  \"itemPrice\": 5.99,\n  \"quantity\": 1\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/payments/bills/:billId/add-item",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"payments",
+								"bills",
+								":billId",
+								"add-item"
+							],
+							"variable": [
+								{
+									"key": "billId",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Bill Payment Status",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/payments/bills/:billId/status",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"payments",
+								"bills",
+								":billId",
+								"status"
+							],
+							"variable": [
+								{
+									"key": "billId",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Pending Splits",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/payments/users/:userId/pending-splits",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"payments",
+								"users",
+								":userId",
+								"pending-splits"
+							],
+							"variable": [
+								{
+									"key": "userId",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Process Payment",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"splitId\": 1,\n  \"stripeToken\": \"tok_visa\",\n  \"amount\": 25.00\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/payments/process",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"payments",
+								"process"
+							]
+						}
+					}
+				},
+				{
+					"name": "Verify Payment",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/payments/verify/:paymentIntentId",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"payments",
+								"verify",
+								":paymentIntentId"
+							],
+							"variable": [
+								{
+									"key": "paymentIntentId",
+									"value": "pi_test123"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Retry Payment",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"stripeToken\": \"tok_visa\",\n  \"amount\": 25.00\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/payments/retry/:splitId",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"payments",
+								"retry",
+								":splitId"
+							],
+							"variable": [
+								{
+									"key": "splitId",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Refund Payment",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/payments/refund/:splitId",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"payments",
+								"refund",
+								":splitId"
+							],
+							"variable": [
+								{
+									"key": "splitId",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Cancel Bill",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/payments/bills/:billId",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"payments",
+								"bills",
+								":billId"
+							],
+							"variable": [
+								{
+									"key": "billId",
+									"value": "1"
+								}
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Recipes",
+			"item": [
+				{
+					"name": "Generate Recipes",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"preferences\": \"Easy and quick meals\",\n  \"dietaryRestrictions\": \"Vegetarian\",\n  \"mealType\": \"Dinner\",\n  \"maxPrepTime\": 30,\n  \"difficulty\": \"Easy\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/recipes/generate?userEmail=john@example.com",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"recipes",
+								"generate"
+							],
+							"query": [
+								{
+									"key": "userEmail",
+									"value": "john@example.com"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Recipes",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/recipes?userEmail=john@example.com",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"recipes"
+							],
+							"query": [
+								{
+									"key": "userEmail",
+									"value": "john@example.com"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Favorite Recipes",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/recipes/favorites?userEmail=john@example.com",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"recipes",
+								"favorites"
+							],
+							"query": [
+								{
+									"key": "userEmail",
+									"value": "john@example.com"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Recipe by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/recipes/:id?userEmail=john@example.com",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"recipes",
+								":id"
+							],
+							"query": [
+								{
+									"key": "userEmail",
+									"value": "john@example.com"
+								}
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Toggle Favorite",
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/recipes/:id/favorite?userEmail=john@example.com",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"recipes",
+								":id",
+								"favorite"
+							],
+							"query": [
+								{
+									"key": "userEmail",
+									"value": "john@example.com"
+								}
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Delete Recipe",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/recipes/:id?userEmail=john@example.com",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"recipes",
+								":id"
+							],
+							"query": [
+								{
+									"key": "userEmail",
+									"value": "john@example.com"
+								}
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "1"
+								}
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Announcements",
+			"item": [
+				{
+					"name": "Create Announcement",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Maintenance Notice\",\n  \"content\": \"Building maintenance scheduled for Saturday from 9 AM to 5 PM.\",\n  \"expiryDate\": \"2025-12-25T23:59:59\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/announcements/user/:raEmail",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"announcements",
+								"user",
+								":raEmail"
+							],
+							"variable": [
+								{
+									"key": "raEmail",
+									"value": "ra@example.com"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Announcements by Apartment",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/announcements/:apartmentNumber",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"announcements",
+								":apartmentNumber"
+							],
+							"variable": [
+								{
+									"key": "apartmentNumber",
+									"value": "101"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Announcements for User",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/announcements/user/:userEmail",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"announcements",
+								"user",
+								":userEmail"
+							],
+							"variable": [
+								{
+									"key": "userEmail",
+									"value": "john@example.com"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Announcement by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/announcements/id/:id",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"announcements",
+								"id",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Update Announcement",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Updated Maintenance Notice\",\n  \"content\": \"Maintenance rescheduled to Sunday.\",\n  \"expiryDate\": \"2025-12-26T23:59:59\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/announcements/id/:id/user/:raEmail",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"announcements",
+								"id",
+								":id",
+								"user",
+								":raEmail"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "1"
+								},
+								{
+									"key": "raEmail",
+									"value": "ra@example.com"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Delete Announcement",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/announcements/id/:id/user/:raEmail",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"announcements",
+								"id",
+								":id",
+								"user",
+								":raEmail"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "1"
+								},
+								{
+									"key": "raEmail",
+									"value": "ra@example.com"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Toggle Pin Announcement",
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/announcements/id/:id/pin/user/:raEmail",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+										"announcements",
+								"id",
+								":id",
+								"pin",
+								"user",
+								":raEmail"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "1"
+								},
+								{
+									"key": "raEmail",
+									"value": "ra@example.com"
+								}
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Lost and Found",
+			"item": [
+				{
+					"name": "Create Lost and Found Post",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "userEmail",
+									"value": "john@example.com",
+									"type": "text"
+								},
+								{
+									"key": "title",
+									"value": "Lost Blue Backpack",
+									"type": "text"
+								},
+								{
+									"key": "description",
+									"value": "Blue backpack with laptop inside",
+									"type": "text"
+								},
+								{
+									"key": "status",
+									"value": "LOST",
+									"type": "text"
+								},
+								{
+									"key": "location",
+									"value": "Library 2nd Floor",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/lostandfound/create",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"lostandfound",
+								"create"
+							]
+						}
+					}
+				},
+				{
+					"name": "Get All Lost and Found Posts",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/lostandfound/all",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"lostandfound",
+								"all"
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Lost and Found Post by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/lostandfound/:id",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"lostandfound",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Posts by User",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/lostandfound/user/:email",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"lostandfound",
+								"user",
+								":email"
+							],
+							"variable": [
+								{
+									"key": "email",
+									"value": "john@example.com"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Posts by Status (LOST)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/lostandfound/status/LOST",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"lostandfound",
+								"status",
+								"LOST"
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Posts by Status (FOUND)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/lostandfound/status/FOUND",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"lostandfound",
+								"status",
+								"FOUND"
+							]
+						}
+					}
+				},
+				{
+					"name": "Get All Unresolved Posts",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/lostandfound/unresolved/all",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"lostandfound",
+								"unresolved",
+								"all"
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Unresolved Posts by Status (LOST)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/lostandfound/unresolved/LOST",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"lostandfound",
+								"unresolved",
+								"LOST"
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Unresolved Posts by Status (FOUND)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/lostandfound/unresolved/FOUND",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"lostandfound",
+								"unresolved",
+								"FOUND"
+							]
+						}
+					}
+				},
+				{
+					"name": "Update Lost and Found Post",
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "title",
+									"value": "Lost Blue Backpack - Updated",
+									"type": "text"
+								},
+								{
+									"key": "description",
+									"value": "Blue backpack with laptop and textbooks",
+									"type": "text"
+								},
+								{
+									"key": "location",
+									"value": "Library 3rd Floor",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/lostandfound/:id",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"lostandfound",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Resolve Lost and Found Post",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"resolvedNotes\": \"Item was returned to owner\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/lostandfound/:id/resolve",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"lostandfound",
+								":id",
+								"resolve"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Delete Lost and Found Post",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/lostandfound/:id",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"lostandfound",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "1"
+								}
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Community Board",
+			"item": [
+				{
+					"name": "Get All Posts",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/community-board",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"community-board"
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Posts by Category",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/community-board?category=HELP_NEEDED",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"community-board"
+							],
+							"query": [
+								{
+									"key": "category",
+									"value": "HELP_NEEDED"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Posts by Status",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/community-board?status=OPEN",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"community-board"
+							],
+							"query": [
+								{
+									"key": "status",
+									"value": "OPEN"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Posts by Category and Status",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/community-board?category=HELP_NEEDED&status=OPEN",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"community-board"
+							],
+							"query": [
+								{
+									"key": "category",
+									"value": "HELP_NEEDED"
+								},
+								{
+									"key": "status",
+									"value": "OPEN"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Post by ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/community-board/:id",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"community-board",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Posts by User",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/community-board/user/:email",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"community-board",
+								"user",
+								":email"
+							],
+							"variable": [
+								{
+									"key": "email",
+									"value": "john@example.com"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Create Post",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"userEmail\": \"john@example.com\",\n  \"category\": \"HELP_NEEDED\",\n  \"title\": \"Need help with furniture\",\n  \"description\": \"Looking for someone to help move furniture\",\n  \"imageUrl\": \"\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/community-board",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"community-board"
+							]
+						}
+					}
+				},
+				{
+					"name": "Update Post",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"userEmail\": \"john@example.com\",\n  \"category\": \"HELP_NEEDED\",\n  \"title\": \"Updated title\",\n  \"description\": \"Updated description\",\n  \"imageUrl\": \"\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/community-board/:id",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"community-board",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Update Post Status",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"userEmail\": \"john@example.com\",\n  \"status\": \"CLOSED\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/community-board/:id/status",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"community-board",
+								":id",
+								"status"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Delete Post",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/community-board/:id?userEmail=john@example.com",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"community-board",
+								":id"
+							],
+							"query": [
+								{
+									"key": "userEmail",
+									"value": "john@example.com"
+								}
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Comments for Post",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/community-board/:postId/comments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"community-board",
+								":postId",
+								"comments"
+							],
+							"variable": [
+								{
+									"key": "postId",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Create Comment",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"userEmail\": \"john@example.com\",\n  \"content\": \"This is a comment\",\n  \"parentCommentId\": null\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/community-board/:postId/comments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"community-board",
+								":postId",
+								"comments"
+							],
+							"variable": [
+								{
+									"key": "postId",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Update Comment",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"userEmail\": \"john@example.com\",\n  \"content\": \"Updated comment\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/community-board/comments/:commentId",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"community-board",
+								"comments",
+								":commentId"
+							],
+							"variable": [
+								{
+									"key": "commentId",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Delete Comment",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/community-board/comments/:commentId?userEmail=john@example.com",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"community-board",
+								"comments",
+								":commentId"
+							],
+							"query": [
+								{
+									"key": "userEmail",
+									"value": "john@example.com"
+								}
+							],
+							"variable": [
+								{
+									"key": "commentId",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Add Reaction to Comment",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"userEmail\": \"john@example.com\",\n  \"reactionType\": \"HEART\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/community-board/comments/:commentId/reactions",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"community-board",
+								"comments",
+								":commentId",
+								"reactions"
+							],
+							"variable": [
+								{
+									"key": "commentId",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Remove Reaction from Comment",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/community-board/comments/:commentId/reactions?userEmail=john@example.com&reactionType=HEART",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"community-board",
+								"comments",
+								":commentId",
+								"reactions"
+							],
+							"query": [
+								{
+									"key": "userEmail",
+									"value": "john@example.com"
+								},
+								{
+									"key": "reactionType",
+									"value": "HEART"
+								}
+							],
+							"variable": [
+								{
+									"key": "commentId",
+									"value": "1"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Comment Reactions",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/community-board/comments/:commentId/reactions",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"community-board",
+								"comments",
+								":commentId",
+								"reactions"
+							],
+							"variable": [
+								{
+									"key": "commentId",
+									"value": "1"
+								}
+							]
+						}
+					}
+				}
+			]
+		}
+	]
+}
+

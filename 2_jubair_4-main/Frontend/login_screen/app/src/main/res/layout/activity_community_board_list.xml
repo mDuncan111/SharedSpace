@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/black"
+    android:padding="16dp">
+
+    <!-- Title -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_marginTop="20dp"
+        android:layout_marginBottom="10dp"
+        android:text="Community Board"
+        android:textColor="#00E6FF"
+        android:textSize="24sp"
+        android:textStyle="bold" />
+
+    <!-- Filter Buttons - Categories -->
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center">
+
+            <Button
+                android:id="@+id/btnAllPosts"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="All"
+                android:layout_marginEnd="8dp"/>
+
+            <Button
+                android:id="@+id/btnHelpNeeded"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Help Needed"
+                android:layout_marginEnd="8dp"/>
+
+            <Button
+                android:id="@+id/btnEvents"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Events"
+                android:layout_marginEnd="8dp"/>
+
+            <Button
+                android:id="@+id/btnOpen"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Open"
+                android:layout_marginEnd="8dp"/>
+
+            <Button
+                android:id="@+id/btnClosed"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Closed"
+                android:layout_marginEnd="8dp"/>
+
+            <Button
+                android:id="@+id/btnMyPosts"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="My Posts"/>
+        </LinearLayout>
+    </HorizontalScrollView>
+
+    <!-- RecyclerView for posts -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recyclerViewCommunityBoard"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"/>
+
+    <!-- Add Post Button -->
+    <Button
+        android:id="@+id/btnAddPost"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="Create New Post"
+        android:textSize="16sp"
+        android:textStyle="bold"/>
+
+</LinearLayout>
+

@@ -1,0 +1,408 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > PaymentService</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">coms309.sharedspace.service</a>
+</div>
+
+<h1>Coverage Summary for Class: PaymentService (coms309.sharedspace.service)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">PaymentService</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    8.3%
+  </span>
+  <span class="absValue">
+    (1/12)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/44)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0.8%
+  </span>
+  <span class="absValue">
+    (1/129)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package coms309.sharedspace.service;
+&nbsp;
+&nbsp;import coms309.sharedspace.model.*;
+&nbsp;import coms309.sharedspace.repository.*;
+&nbsp;import coms309.sharedspace.dto.CreateBillRequest;
+&nbsp;import org.springframework.beans.factory.annotation.Autowired;
+&nbsp;import org.springframework.stereotype.Service;
+&nbsp;import java.math.BigDecimal;
+&nbsp;import java.math.RoundingMode;
+&nbsp;import java.time.LocalDateTime;
+&nbsp;import java.util.*;
+&nbsp;
+&nbsp;@Service
+<b class="fc">&nbsp;public class PaymentService {</b>
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private GroceryBillRepository groceryBillRepository;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private BillItemRepository billItemRepository;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private BillSplitRepository billSplitRepository;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private ApartmentRepository apartmentRepository;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private UserRepository userRepository;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private NotificationService notificationService;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Create a new bill with items and participants
+&nbsp;     */
+&nbsp;    public GroceryBill createBill(String billName, Long apartmentId, Long createdById,
+&nbsp;                                  List&lt;CreateBillRequest.BillItemDTO&gt; items,
+&nbsp;                                  List&lt;Long&gt; participantIds) {
+&nbsp;
+<b class="nc">&nbsp;        Optional&lt;Apartment&gt; apartment = apartmentRepository.findById(apartmentId);</b>
+<b class="nc">&nbsp;        Optional&lt;User&gt; creator = userRepository.findById(createdById);</b>
+&nbsp;
+<b class="nc">&nbsp;        if (apartment.isEmpty() || creator.isEmpty()) {</b>
+<b class="nc">&nbsp;            throw new IllegalArgumentException(&quot;Apartment or User not found&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        GroceryBill bill = new GroceryBill(billName, apartment.get(), creator.get());</b>
+&nbsp;
+&nbsp;        // Add items to bill
+<b class="nc">&nbsp;        BigDecimal totalAmount = BigDecimal.ZERO;</b>
+<b class="nc">&nbsp;        for (CreateBillRequest.BillItemDTO itemDTO : items) {</b>
+<b class="nc">&nbsp;            BillItem billItem = new BillItem(itemDTO.getItemName(), itemDTO.getItemPrice(), itemDTO.getQuantity());</b>
+<b class="nc">&nbsp;            bill.addBillItem(billItem);</b>
+<b class="nc">&nbsp;            totalAmount = totalAmount.add(billItem.getItemTotal());</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        bill.setTotalAmount(totalAmount);</b>
+&nbsp;
+&nbsp;        // Add participants
+<b class="nc">&nbsp;        for (Long participantId : participantIds) {</b>
+<b class="nc">&nbsp;            Optional&lt;User&gt; participant = userRepository.findById(participantId);</b>
+<b class="nc">&nbsp;            if (participant.isPresent()) {</b>
+<b class="nc">&nbsp;                bill.addParticipant(participant.get());</b>
+&nbsp;            }
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        return groceryBillRepository.save(bill);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Calculate and create bill splits equally among participants
+&nbsp;     */
+&nbsp;    public List&lt;BillSplit&gt; calculateSplits(Long billId) {
+<b class="nc">&nbsp;        Optional&lt;GroceryBill&gt; bill = groceryBillRepository.findById(billId);</b>
+&nbsp;
+<b class="nc">&nbsp;        if (bill.isEmpty()) {</b>
+<b class="nc">&nbsp;            throw new IllegalArgumentException(&quot;Bill not found&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        GroceryBill groceryBill = bill.get();</b>
+<b class="nc">&nbsp;        Set&lt;User&gt; participants = groceryBill.getParticipants();</b>
+&nbsp;
+<b class="nc">&nbsp;        if (participants.isEmpty()) {</b>
+<b class="nc">&nbsp;            throw new IllegalArgumentException(&quot;Bill has no participants&quot;);</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Calculate amount per person
+<b class="nc">&nbsp;        BigDecimal splitAmount = groceryBill.getTotalAmount()</b>
+<b class="nc">&nbsp;                .divide(BigDecimal.valueOf(participants.size()), 2, RoundingMode.HALF_UP);</b>
+&nbsp;
+<b class="nc">&nbsp;        List&lt;BillSplit&gt; splits = new ArrayList&lt;&gt;();</b>
+<b class="nc">&nbsp;        for (User participant : participants) {</b>
+<b class="nc">&nbsp;            BillSplit split = new BillSplit(groceryBill, participant, splitAmount);</b>
+<b class="nc">&nbsp;            splits.add(billSplitRepository.save(split));</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        return splits;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get all pending splits for a user
+&nbsp;     */
+&nbsp;    public List&lt;BillSplit&gt; getPendingSplits(Long userId) {
+<b class="nc">&nbsp;        Optional&lt;User&gt; user = userRepository.findById(userId);</b>
+<b class="nc">&nbsp;        if (user.isEmpty()) {</b>
+<b class="nc">&nbsp;            throw new IllegalArgumentException(&quot;User not found&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        return billSplitRepository.findByUserAndStatus(user.get(), BillSplit.SplitStatus.PENDING);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get all splits for a bill
+&nbsp;     */
+&nbsp;    public List&lt;BillSplit&gt; getBillSplits(Long billId) {
+<b class="nc">&nbsp;        Optional&lt;GroceryBill&gt; bill = groceryBillRepository.findById(billId);</b>
+<b class="nc">&nbsp;        if (bill.isEmpty()) {</b>
+<b class="nc">&nbsp;            throw new IllegalArgumentException(&quot;Bill not found&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        return billSplitRepository.findByGroceryBill(bill.get());</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get payment status for a bill
+&nbsp;     */
+&nbsp;    public Map&lt;String, Object&gt; getBillPaymentStatus(Long billId) {
+<b class="nc">&nbsp;        Optional&lt;GroceryBill&gt; bill = groceryBillRepository.findById(billId);</b>
+<b class="nc">&nbsp;        if (bill.isEmpty()) {</b>
+<b class="nc">&nbsp;            throw new IllegalArgumentException(&quot;Bill not found&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        GroceryBill groceryBill = bill.get();</b>
+<b class="nc">&nbsp;        List&lt;BillSplit&gt; splits = billSplitRepository.findByGroceryBill(groceryBill);</b>
+&nbsp;
+<b class="nc">&nbsp;        Map&lt;String, Object&gt; status = new HashMap&lt;&gt;();</b>
+<b class="nc">&nbsp;        status.put(&quot;billId&quot;, billId);</b>
+<b class="nc">&nbsp;        status.put(&quot;billName&quot;, groceryBill.getBillName());</b>
+<b class="nc">&nbsp;        status.put(&quot;totalAmount&quot;, groceryBill.getTotalAmount());</b>
+<b class="nc">&nbsp;        status.put(&quot;billStatus&quot;, groceryBill.getStatus());</b>
+&nbsp;
+<b class="nc">&nbsp;        long pendingCount = splits.stream()</b>
+<b class="nc">&nbsp;                .filter(s -&gt; s.getStatus() == BillSplit.SplitStatus.PENDING)</b>
+<b class="nc">&nbsp;                .count();</b>
+<b class="nc">&nbsp;        long paidCount = splits.stream()</b>
+<b class="nc">&nbsp;                .filter(s -&gt; s.getStatus() == BillSplit.SplitStatus.PAID)</b>
+<b class="nc">&nbsp;                .count();</b>
+<b class="nc">&nbsp;        long failedCount = splits.stream()</b>
+<b class="nc">&nbsp;                .filter(s -&gt; s.getStatus() == BillSplit.SplitStatus.FAILED)</b>
+<b class="nc">&nbsp;                .count();</b>
+&nbsp;
+<b class="nc">&nbsp;        status.put(&quot;pendingPayments&quot;, pendingCount);</b>
+<b class="nc">&nbsp;        status.put(&quot;paidPayments&quot;, paidCount);</b>
+<b class="nc">&nbsp;        status.put(&quot;failedPayments&quot;, failedCount);</b>
+<b class="nc">&nbsp;        status.put(&quot;totalParticipants&quot;, splits.size());</b>
+&nbsp;
+<b class="nc">&nbsp;        return status;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get all bills for an apartment
+&nbsp;     */
+&nbsp;    public List&lt;GroceryBill&gt; getApartmentBills(Long apartmentId) {
+<b class="nc">&nbsp;        Optional&lt;Apartment&gt; apartment = apartmentRepository.findById(apartmentId);</b>
+<b class="nc">&nbsp;        if (apartment.isEmpty()) {</b>
+<b class="nc">&nbsp;            throw new IllegalArgumentException(&quot;Apartment not found&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        return groceryBillRepository.findByApartmentOrderByCreatedDateDesc(apartment.get());</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Mark a split as paid (called after successful Stripe payment)
+&nbsp;     */
+&nbsp;    public BillSplit markSplitAsPaid(Long splitId, String stripePaymentId) {
+<b class="nc">&nbsp;        Optional&lt;BillSplit&gt; split = billSplitRepository.findById(splitId);</b>
+<b class="nc">&nbsp;        if (split.isEmpty()) {</b>
+<b class="nc">&nbsp;            throw new IllegalArgumentException(&quot;Split not found&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        BillSplit billSplit = split.get();</b>
+<b class="nc">&nbsp;        billSplit.setStatus(BillSplit.SplitStatus.PAID);</b>
+<b class="nc">&nbsp;        billSplit.setPaidDate(LocalDateTime.now());</b>
+<b class="nc">&nbsp;        billSplit.setStripePaymentId(stripePaymentId);</b>
+&nbsp;
+<b class="nc">&nbsp;        BillSplit savedSplit = billSplitRepository.save(billSplit);</b>
+&nbsp;
+&nbsp;        // Check if all splits are paid
+<b class="nc">&nbsp;        List&lt;BillSplit&gt; allSplits = billSplitRepository.findByGroceryBill(billSplit.getGroceryBill());</b>
+<b class="nc">&nbsp;        boolean allPaid = allSplits.stream().allMatch(s -&gt; s.getStatus() == BillSplit.SplitStatus.PAID);</b>
+&nbsp;
+<b class="nc">&nbsp;        if (allPaid) {</b>
+<b class="nc">&nbsp;            GroceryBill bill = billSplit.getGroceryBill();</b>
+<b class="nc">&nbsp;            bill.setStatus(GroceryBill.BillStatus.SETTLED);</b>
+<b class="nc">&nbsp;            bill.setSettledDate(LocalDateTime.now());</b>
+<b class="nc">&nbsp;            groceryBillRepository.save(bill);</b>
+&nbsp;
+&nbsp;            // Send notification
+<b class="nc">&nbsp;            notificationService.createNotification(</b>
+<b class="nc">&nbsp;                    &quot;Bill &#39;&quot; + bill.getBillName() + &quot;&#39; has been settled!&quot;,</b>
+&nbsp;                    Notification.NotificationType.PAYMENT_COMPLETED,
+<b class="nc">&nbsp;                    bill.getCreatedBy(),</b>
+<b class="nc">&nbsp;                    bill.getApartment()</b>
+&nbsp;            );
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        return savedSplit;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Mark a split as failed
+&nbsp;     */
+&nbsp;    public BillSplit markSplitAsFailed(Long splitId, String stripePaymentId) {
+<b class="nc">&nbsp;        Optional&lt;BillSplit&gt; split = billSplitRepository.findById(splitId);</b>
+<b class="nc">&nbsp;        if (split.isEmpty()) {</b>
+<b class="nc">&nbsp;            throw new IllegalArgumentException(&quot;Split not found&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        BillSplit billSplit = split.get();</b>
+<b class="nc">&nbsp;        billSplit.setStatus(BillSplit.SplitStatus.FAILED);</b>
+<b class="nc">&nbsp;        billSplit.setStripePaymentId(stripePaymentId);</b>
+&nbsp;
+<b class="nc">&nbsp;        return billSplitRepository.save(billSplit);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Add item to existing bill
+&nbsp;     */
+&nbsp;    public BillItem addItemToBill(Long billId, String itemName, BigDecimal itemPrice, Integer quantity) {
+<b class="nc">&nbsp;        Optional&lt;GroceryBill&gt; bill = groceryBillRepository.findById(billId);</b>
+<b class="nc">&nbsp;        if (bill.isEmpty()) {</b>
+<b class="nc">&nbsp;            throw new IllegalArgumentException(&quot;Bill not found&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        BillItem item = new BillItem(itemName, itemPrice, quantity);</b>
+<b class="nc">&nbsp;        GroceryBill groceryBill = bill.get();</b>
+<b class="nc">&nbsp;        groceryBill.addBillItem(item);</b>
+&nbsp;
+&nbsp;        // Update total amount
+<b class="nc">&nbsp;        BigDecimal newTotal = groceryBill.getTotalAmount().add(item.getItemTotal());</b>
+<b class="nc">&nbsp;        groceryBill.setTotalAmount(newTotal);</b>
+&nbsp;
+<b class="nc">&nbsp;        billItemRepository.save(item);</b>
+<b class="nc">&nbsp;        groceryBillRepository.save(groceryBill);</b>
+&nbsp;
+<b class="nc">&nbsp;        return item;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Cancel a bill
+&nbsp;     */
+&nbsp;    public GroceryBill cancelBill(Long billId) {
+<b class="nc">&nbsp;        Optional&lt;GroceryBill&gt; bill = groceryBillRepository.findById(billId);</b>
+<b class="nc">&nbsp;        if (bill.isEmpty()) {</b>
+<b class="nc">&nbsp;            throw new IllegalArgumentException(&quot;Bill not found&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        GroceryBill groceryBill = bill.get();</b>
+<b class="nc">&nbsp;        groceryBill.setStatus(GroceryBill.BillStatus.CANCELLED);</b>
+&nbsp;
+<b class="nc">&nbsp;        return groceryBillRepository.save(groceryBill);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get bill details
+&nbsp;     */
+&nbsp;    public Map&lt;String, Object&gt; getBillDetails(Long billId) {
+<b class="nc">&nbsp;        Optional&lt;GroceryBill&gt; bill = groceryBillRepository.findById(billId);</b>
+<b class="nc">&nbsp;        if (bill.isEmpty()) {</b>
+<b class="nc">&nbsp;            throw new IllegalArgumentException(&quot;Bill not found&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        GroceryBill groceryBill = bill.get();</b>
+<b class="nc">&nbsp;        List&lt;BillItem&gt; items = billItemRepository.findByGroceryBill(groceryBill);</b>
+<b class="nc">&nbsp;        List&lt;BillSplit&gt; splits = billSplitRepository.findByGroceryBill(groceryBill);</b>
+&nbsp;
+<b class="nc">&nbsp;        Map&lt;String, Object&gt; details = new HashMap&lt;&gt;();</b>
+<b class="nc">&nbsp;        details.put(&quot;id&quot;, groceryBill.getId());</b>
+<b class="nc">&nbsp;        details.put(&quot;billName&quot;, groceryBill.getBillName());</b>
+<b class="nc">&nbsp;        details.put(&quot;totalAmount&quot;, groceryBill.getTotalAmount());</b>
+<b class="nc">&nbsp;        details.put(&quot;status&quot;, groceryBill.getStatus());</b>
+<b class="nc">&nbsp;        details.put(&quot;createdDate&quot;, groceryBill.getCreatedDate());</b>
+<b class="nc">&nbsp;        details.put(&quot;settledDate&quot;, groceryBill.getSettledDate());</b>
+<b class="nc">&nbsp;        details.put(&quot;createdBy&quot;, groceryBill.getCreatedBy().getName());</b>
+<b class="nc">&nbsp;        details.put(&quot;items&quot;, items);</b>
+<b class="nc">&nbsp;        details.put(&quot;splits&quot;, splits);</b>
+<b class="nc">&nbsp;        details.put(&quot;participantCount&quot;, groceryBill.getParticipants().size());</b>
+&nbsp;
+<b class="nc">&nbsp;        return details;</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-04 20:15</div>
+</div>
+</body>
+</html>

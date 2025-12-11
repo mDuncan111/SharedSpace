@@ -1,0 +1,919 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > CalendarController</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">coms309.sharedspace.controller</a>
+</div>
+
+<h1>Coverage Summary for Class: CalendarController (coms309.sharedspace.controller)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">CalendarController</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    7.7%
+  </span>
+  <span class="absValue">
+    (1/13)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/218)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0.3%
+  </span>
+  <span class="absValue">
+    (1/388)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package coms309.sharedspace.controller;
+&nbsp;
+&nbsp;import coms309.sharedspace.dto.CalendarEventDTO;
+&nbsp;import coms309.sharedspace.model.Apartment;
+&nbsp;import coms309.sharedspace.model.CalendarEvent;
+&nbsp;import coms309.sharedspace.model.Chore;
+&nbsp;import coms309.sharedspace.model.Grocery;
+&nbsp;import coms309.sharedspace.model.User;
+&nbsp;import coms309.sharedspace.repository.ApartmentRepository;
+&nbsp;import coms309.sharedspace.repository.CalendarEventRepository;
+&nbsp;import coms309.sharedspace.repository.ChoreRepository;
+&nbsp;import coms309.sharedspace.repository.GroceryRepository;
+&nbsp;import coms309.sharedspace.repository.UserRepository;
+&nbsp;import org.springframework.beans.factory.annotation.Autowired;
+&nbsp;import org.springframework.http.ResponseEntity;
+&nbsp;import org.springframework.web.bind.annotation.*;
+&nbsp;import coms309.sharedspace.service.RAOnDutyService;
+&nbsp;import coms309.sharedspace.model.RAOnDuty;
+&nbsp;import coms309.sharedspace.dto.RAOnDutyDTO;
+&nbsp;import java.util.stream.Collectors;
+&nbsp;
+&nbsp;import java.time.LocalDateTime;
+&nbsp;import java.time.format.DateTimeFormatter;
+&nbsp;import java.time.format.DateTimeParseException;
+&nbsp;import java.util.ArrayList;
+&nbsp;import java.util.Comparator;
+&nbsp;import java.util.List;
+&nbsp;import java.util.Map;
+&nbsp;import java.util.Optional;
+&nbsp;
+&nbsp;@RestController
+&nbsp;@RequestMapping(&quot;/calendar&quot;)
+<b class="fc">&nbsp;public class CalendarController {</b>
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private ChoreRepository choreRepository;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private GroceryRepository groceryRepository;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private ApartmentRepository apartmentRepository;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private CalendarEventRepository calendarEventRepository;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private UserRepository userRepository;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private RAOnDutyService raOnDutyService;
+&nbsp;
+&nbsp;    @GetMapping(&quot;/apartment/{apartmentNumber}/pending&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; getPendingEvents(@PathVariable String apartmentNumber) {
+&nbsp;        // Find the apartment
+<b class="nc">&nbsp;        Apartment apartment = apartmentRepository.findByApartmentNumber(apartmentNumber)</b>
+<b class="nc">&nbsp;                .orElse(null);</b>
+&nbsp;
+<b class="nc">&nbsp;        if (apartment == null) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.notFound().build();</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        List&lt;CalendarEventDTO&gt; events = new ArrayList&lt;&gt;();</b>
+&nbsp;
+&nbsp;        // Get pending chores
+<b class="nc">&nbsp;        List&lt;Chore&gt; pendingChores = choreRepository.findByApartmentAndStatusOrderByDueDateAsc(apartment, &quot;PENDING&quot;);</b>
+<b class="nc">&nbsp;        for (Chore chore : pendingChores) {</b>
+<b class="nc">&nbsp;            CalendarEventDTO dto = new CalendarEventDTO();</b>
+<b class="nc">&nbsp;            dto.setId(chore.getId());</b>
+<b class="nc">&nbsp;            dto.setType(&quot;CHORE&quot;);</b>
+<b class="nc">&nbsp;            dto.setTitle(chore.getTitle());</b>
+<b class="nc">&nbsp;            dto.setDescription(chore.getDescription());</b>
+<b class="nc">&nbsp;            dto.setDueDate(chore.getDueDate() != null ? chore.getDueDate().toString() : null);</b>
+<b class="nc">&nbsp;            dto.setCreatedDate(chore.getCreatedDate() != null ? chore.getCreatedDate().toString() : null);</b>
+<b class="nc">&nbsp;            dto.setStatus(chore.getStatus());</b>
+<b class="nc">&nbsp;            dto.setPoints(chore.getPoints());</b>
+<b class="nc">&nbsp;            dto.setCompletedDate(chore.getCompletedDate() != null ? chore.getCompletedDate().toString() : null);</b>
+&nbsp;
+<b class="nc">&nbsp;            if (chore.getAddedBy() != null) {</b>
+<b class="nc">&nbsp;                dto.setAddedByEmail(chore.getAddedBy().getEmail());</b>
+<b class="nc">&nbsp;                dto.setAddedByName(chore.getAddedBy().getName());</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            events.add(dto);</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Get unpurchased groceries (pending groceries)
+<b class="nc">&nbsp;        List&lt;Grocery&gt; pendingGroceries = groceryRepository.findByApartmentAndPurchasedOrderByCreatedDateAsc(apartment, false);</b>
+<b class="nc">&nbsp;        for (Grocery grocery : pendingGroceries) {</b>
+<b class="nc">&nbsp;            CalendarEventDTO dto = new CalendarEventDTO();</b>
+<b class="nc">&nbsp;            dto.setId(grocery.getId());</b>
+<b class="nc">&nbsp;            dto.setType(&quot;GROCERY&quot;);</b>
+<b class="nc">&nbsp;            dto.setTitle(grocery.getItemName());</b>
+<b class="nc">&nbsp;            dto.setDescription(grocery.getNotes());</b>
+<b class="nc">&nbsp;            dto.setDueDate(grocery.getDueDate() != null ? grocery.getDueDate().toString() : null);</b>
+<b class="nc">&nbsp;            dto.setCreatedDate(grocery.getCreatedDate() != null ? grocery.getCreatedDate().toString() : null);</b>
+<b class="nc">&nbsp;            dto.setStatus(grocery.isPurchased() ? &quot;COMPLETED&quot; : &quot;PENDING&quot;);</b>
+<b class="nc">&nbsp;            dto.setItemName(grocery.getItemName());</b>
+<b class="nc">&nbsp;            dto.setQuantity(grocery.getQuantity());</b>
+<b class="nc">&nbsp;            dto.setUnit(grocery.getUnit());</b>
+<b class="nc">&nbsp;            dto.setPurchased(grocery.isPurchased());</b>
+<b class="nc">&nbsp;            dto.setPrice(grocery.getPrice());</b>
+<b class="nc">&nbsp;            dto.setPurchasedDate(grocery.getPurchasedDate() != null ? grocery.getPurchasedDate().toString() : null);</b>
+<b class="nc">&nbsp;            dto.setNotes(grocery.getNotes());</b>
+&nbsp;
+<b class="nc">&nbsp;            if (grocery.getAddedBy() != null) {</b>
+<b class="nc">&nbsp;                dto.setAddedByEmail(grocery.getAddedBy().getEmail());</b>
+<b class="nc">&nbsp;                dto.setAddedByName(grocery.getAddedBy().getName());</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            events.add(dto);</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Get calendar events for this apartment
+<b class="nc">&nbsp;        List&lt;CalendarEvent&gt; calendarEvents = calendarEventRepository.findByApartmentOrderByEventDateTimeAsc(apartment);</b>
+<b class="nc">&nbsp;        for (CalendarEvent calendarEvent : calendarEvents) {</b>
+<b class="nc">&nbsp;            CalendarEventDTO dto = new CalendarEventDTO();</b>
+<b class="nc">&nbsp;            dto.setId(calendarEvent.getId());</b>
+&nbsp;            // Determine event type based on creator role
+<b class="nc">&nbsp;            String eventType = &quot;RESIDENT_ASSISTANT&quot;.equalsIgnoreCase(calendarEvent.getCreatedBy().getRole()) ? &quot;RA_EVENT&quot; : &quot;ROOMMATE_EVENT&quot;;</b>
+<b class="nc">&nbsp;            dto.setType(eventType);</b>
+<b class="nc">&nbsp;            dto.setTitle(calendarEvent.getName());</b>
+<b class="nc">&nbsp;            dto.setDescription(calendarEvent.getDescription());</b>
+<b class="nc">&nbsp;            dto.setDueDate(calendarEvent.getEventDateTime() != null ? calendarEvent.getEventDateTime().toString() : null);</b>
+<b class="nc">&nbsp;            dto.setCreatedDate(calendarEvent.getCreatedDate() != null ? calendarEvent.getCreatedDate().toString() : null);</b>
+<b class="nc">&nbsp;            dto.setStatus(&quot;PENDING&quot;);</b>
+&nbsp;
+<b class="nc">&nbsp;            if (calendarEvent.getCreatedBy() != null) {</b>
+<b class="nc">&nbsp;                dto.setAddedByEmail(calendarEvent.getCreatedBy().getEmail());</b>
+<b class="nc">&nbsp;                dto.setAddedByName(calendarEvent.getCreatedBy().getName());</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            events.add(dto);</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Sort all events by due date (null dates go to the end)
+<b class="nc">&nbsp;        events.sort(Comparator.comparing(CalendarEventDTO::getDueDate,</b>
+<b class="nc">&nbsp;                Comparator.nullsLast(Comparator.naturalOrder())));</b>
+&nbsp;
+<b class="nc">&nbsp;        return ResponseEntity.ok(events);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @GetMapping(&quot;/apartment/{apartmentNumber}/all&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; getAllEvents(@PathVariable String apartmentNumber) {
+&nbsp;        // Find the apartment
+<b class="nc">&nbsp;        Apartment apartment = apartmentRepository.findByApartmentNumber(apartmentNumber)</b>
+<b class="nc">&nbsp;                .orElse(null);</b>
+&nbsp;
+<b class="nc">&nbsp;        if (apartment == null) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.notFound().build();</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        List&lt;CalendarEventDTO&gt; events = new ArrayList&lt;&gt;();</b>
+&nbsp;
+&nbsp;        // Get all chores
+<b class="nc">&nbsp;        List&lt;Chore&gt; chores = choreRepository.findByApartment(apartment);</b>
+<b class="nc">&nbsp;        for (Chore chore : chores) {</b>
+<b class="nc">&nbsp;            CalendarEventDTO dto = new CalendarEventDTO();</b>
+<b class="nc">&nbsp;            dto.setId(chore.getId());</b>
+<b class="nc">&nbsp;            dto.setType(&quot;CHORE&quot;);</b>
+<b class="nc">&nbsp;            dto.setTitle(chore.getTitle());</b>
+<b class="nc">&nbsp;            dto.setDescription(chore.getDescription());</b>
+<b class="nc">&nbsp;            dto.setDueDate(chore.getDueDate() != null ? chore.getDueDate().toString() : null);</b>
+<b class="nc">&nbsp;            dto.setCreatedDate(chore.getCreatedDate() != null ? chore.getCreatedDate().toString() : null);</b>
+<b class="nc">&nbsp;            dto.setStatus(chore.getStatus());</b>
+<b class="nc">&nbsp;            dto.setPoints(chore.getPoints());</b>
+<b class="nc">&nbsp;            dto.setCompletedDate(chore.getCompletedDate() != null ? chore.getCompletedDate().toString() : null);</b>
+&nbsp;
+<b class="nc">&nbsp;            if (chore.getAddedBy() != null) {</b>
+<b class="nc">&nbsp;                dto.setAddedByEmail(chore.getAddedBy().getEmail());</b>
+<b class="nc">&nbsp;                dto.setAddedByName(chore.getAddedBy().getName());</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            events.add(dto);</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Get all groceries
+<b class="nc">&nbsp;        List&lt;Grocery&gt; groceries = groceryRepository.findByApartment(apartment);</b>
+<b class="nc">&nbsp;        for (Grocery grocery : groceries) {</b>
+<b class="nc">&nbsp;            CalendarEventDTO dto = new CalendarEventDTO();</b>
+<b class="nc">&nbsp;            dto.setId(grocery.getId());</b>
+<b class="nc">&nbsp;            dto.setType(&quot;GROCERY&quot;);</b>
+<b class="nc">&nbsp;            dto.setTitle(grocery.getItemName());</b>
+<b class="nc">&nbsp;            dto.setDescription(grocery.getNotes());</b>
+<b class="nc">&nbsp;            dto.setDueDate(grocery.getDueDate() != null ? grocery.getDueDate().toString() : null);</b>
+<b class="nc">&nbsp;            dto.setCreatedDate(grocery.getCreatedDate() != null ? grocery.getCreatedDate().toString() : null);</b>
+<b class="nc">&nbsp;            dto.setStatus(grocery.isPurchased() ? &quot;COMPLETED&quot; : &quot;PENDING&quot;);</b>
+<b class="nc">&nbsp;            dto.setItemName(grocery.getItemName());</b>
+<b class="nc">&nbsp;            dto.setQuantity(grocery.getQuantity());</b>
+<b class="nc">&nbsp;            dto.setUnit(grocery.getUnit());</b>
+<b class="nc">&nbsp;            dto.setPurchased(grocery.isPurchased());</b>
+<b class="nc">&nbsp;            dto.setPrice(grocery.getPrice());</b>
+<b class="nc">&nbsp;            dto.setPurchasedDate(grocery.getPurchasedDate() != null ? grocery.getPurchasedDate().toString() : null);</b>
+<b class="nc">&nbsp;            dto.setNotes(grocery.getNotes());</b>
+&nbsp;
+<b class="nc">&nbsp;            if (grocery.getAddedBy() != null) {</b>
+<b class="nc">&nbsp;                dto.setAddedByEmail(grocery.getAddedBy().getEmail());</b>
+<b class="nc">&nbsp;                dto.setAddedByName(grocery.getAddedBy().getName());</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            events.add(dto);</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Get all calendar events for this apartment
+<b class="nc">&nbsp;        List&lt;CalendarEvent&gt; calendarEvents = calendarEventRepository.findByApartmentOrderByEventDateTimeAsc(apartment);</b>
+<b class="nc">&nbsp;        for (CalendarEvent calendarEvent : calendarEvents) {</b>
+<b class="nc">&nbsp;            CalendarEventDTO dto = new CalendarEventDTO();</b>
+<b class="nc">&nbsp;            dto.setId(calendarEvent.getId());</b>
+&nbsp;            // Determine event type based on creator role
+<b class="nc">&nbsp;            String eventType = &quot;RESIDENT_ASSISTANT&quot;.equalsIgnoreCase(calendarEvent.getCreatedBy().getRole()) ? &quot;RA_EVENT&quot; : &quot;ROOMMATE_EVENT&quot;;</b>
+<b class="nc">&nbsp;            dto.setType(eventType);</b>
+<b class="nc">&nbsp;            dto.setTitle(calendarEvent.getName());</b>
+<b class="nc">&nbsp;            dto.setDescription(calendarEvent.getDescription());</b>
+<b class="nc">&nbsp;            dto.setDueDate(calendarEvent.getEventDateTime() != null ? calendarEvent.getEventDateTime().toString() : null);</b>
+<b class="nc">&nbsp;            dto.setCreatedDate(calendarEvent.getCreatedDate() != null ? calendarEvent.getCreatedDate().toString() : null);</b>
+<b class="nc">&nbsp;            dto.setStatus(&quot;PENDING&quot;);</b>
+&nbsp;
+<b class="nc">&nbsp;            if (calendarEvent.getCreatedBy() != null) {</b>
+<b class="nc">&nbsp;                dto.setAddedByEmail(calendarEvent.getCreatedBy().getEmail());</b>
+<b class="nc">&nbsp;                dto.setAddedByName(calendarEvent.getCreatedBy().getName());</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            events.add(dto);</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Sort all events by due date (null dates go to the end)
+<b class="nc">&nbsp;        events.sort(Comparator.comparing(CalendarEventDTO::getDueDate,</b>
+<b class="nc">&nbsp;                Comparator.nullsLast(Comparator.naturalOrder())));</b>
+&nbsp;
+<b class="nc">&nbsp;        return ResponseEntity.ok(events);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // Create a calendar event (RA only) - visible to all roommates in apartments managed by the RA
+&nbsp;    @PostMapping(&quot;/ra/event&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; createCalendarEventForRA(@RequestBody Map&lt;String, Object&gt; requestBody) {
+&nbsp;        // Validation
+<b class="nc">&nbsp;        if (!requestBody.containsKey(&quot;name&quot;) || requestBody.get(&quot;name&quot;).toString().trim().isEmpty()) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.badRequest().body(&quot;Event name is required&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        if (!requestBody.containsKey(&quot;description&quot;) || requestBody.get(&quot;description&quot;).toString().trim().isEmpty()) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.badRequest().body(&quot;Event description is required&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        if (!requestBody.containsKey(&quot;eventDateTime&quot;)) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.badRequest().body(&quot;Event date and time are required&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        if (!requestBody.containsKey(&quot;raEmail&quot;)) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.badRequest().body(&quot;RA email is required&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        String raEmail = requestBody.get(&quot;raEmail&quot;).toString();</b>
+&nbsp;
+&nbsp;        // Fetch RA user by email
+<b class="nc">&nbsp;        Optional&lt;User&gt; raOptional = userRepository.findByEmail(raEmail);</b>
+<b class="nc">&nbsp;        if (raOptional.isEmpty()) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(404).body(&quot;User not found with email: &quot; + raEmail);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        User ra = raOptional.get();</b>
+&nbsp;
+&nbsp;        // Verify user is an RA
+<b class="nc">&nbsp;        if (!&quot;RESIDENT_ASSISTANT&quot;.equalsIgnoreCase(ra.getRole())) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(403).body(&quot;User is not an RA and cannot create calendar events for apartments&quot;);</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Get all apartments managed by this RA
+<b class="nc">&nbsp;        List&lt;Apartment&gt; raApartments = apartmentRepository.findByResidentAssistantId(ra.getId());</b>
+<b class="nc">&nbsp;        if (raApartments.isEmpty()) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(400).body(&quot;RA does not manage any apartments&quot;);</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Parse event date and time
+&nbsp;        LocalDateTime eventDateTime;
+&nbsp;        try {
+<b class="nc">&nbsp;            String dateTimeStr = requestBody.get(&quot;eventDateTime&quot;).toString();</b>
+&nbsp;            // Try to parse ISO 8601 format (e.g., &quot;2025-11-10T14:30:00&quot;)
+<b class="nc">&nbsp;            eventDateTime = LocalDateTime.parse(dateTimeStr, DateTimeFormatter.ISO_LOCAL_DATE_TIME);</b>
+&nbsp;        } catch (DateTimeParseException e) {
+<b class="nc">&nbsp;            return ResponseEntity.badRequest().body(&quot;Invalid date-time format. Please use ISO 8601 format (e.g., 2025-11-10T14:30:00)&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        List&lt;CalendarEventDTO&gt; createdEvents = new ArrayList&lt;&gt;();</b>
+&nbsp;
+&nbsp;        // Create calendar event for each apartment managed by the RA
+<b class="nc">&nbsp;        for (Apartment apartment : raApartments) {</b>
+<b class="nc">&nbsp;            CalendarEvent calendarEvent = new CalendarEvent();</b>
+<b class="nc">&nbsp;            calendarEvent.setName(requestBody.get(&quot;name&quot;).toString());</b>
+<b class="nc">&nbsp;            calendarEvent.setDescription(requestBody.get(&quot;description&quot;).toString());</b>
+<b class="nc">&nbsp;            calendarEvent.setEventDateTime(eventDateTime);</b>
+<b class="nc">&nbsp;            calendarEvent.setApartment(apartment);</b>
+<b class="nc">&nbsp;            calendarEvent.setCreatedBy(ra);</b>
+&nbsp;
+<b class="nc">&nbsp;            calendarEventRepository.save(calendarEvent);</b>
+&nbsp;
+&nbsp;            // Convert to DTO
+<b class="nc">&nbsp;            CalendarEventDTO dto = new CalendarEventDTO();</b>
+<b class="nc">&nbsp;            dto.setId(calendarEvent.getId());</b>
+<b class="nc">&nbsp;            dto.setType(&quot;RA_EVENT&quot;);</b>
+<b class="nc">&nbsp;            dto.setTitle(calendarEvent.getName());</b>
+<b class="nc">&nbsp;            dto.setDescription(calendarEvent.getDescription());</b>
+<b class="nc">&nbsp;            dto.setDueDate(calendarEvent.getEventDateTime().toString());</b>
+<b class="nc">&nbsp;            dto.setCreatedDate(calendarEvent.getCreatedDate().toString());</b>
+<b class="nc">&nbsp;            dto.setAddedByEmail(ra.getEmail());</b>
+<b class="nc">&nbsp;            dto.setAddedByName(ra.getName());</b>
+&nbsp;
+<b class="nc">&nbsp;            createdEvents.add(dto);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        return ResponseEntity.ok(Map.of(</b>
+<b class="nc">&nbsp;                &quot;message&quot;, &quot;Calendar event created successfully for &quot; + raApartments.size() + &quot; apartment(s)&quot;,</b>
+&nbsp;                &quot;events&quot;, createdEvents
+&nbsp;        ));
+&nbsp;    }
+&nbsp;
+&nbsp;    // Update a calendar event created by an RA
+&nbsp;    @PutMapping(&quot;/ra/event/{eventId}&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; updateRACalendarEvent(@PathVariable Long eventId,
+&nbsp;                                                    @RequestBody Map&lt;String, Object&gt; requestBody) {
+&nbsp;        // Validation
+<b class="nc">&nbsp;        if (!requestBody.containsKey(&quot;raEmail&quot;)) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.badRequest().body(&quot;RA email is required&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        String raEmail = requestBody.get(&quot;raEmail&quot;).toString();</b>
+&nbsp;
+&nbsp;        // Fetch RA user by email
+<b class="nc">&nbsp;        Optional&lt;User&gt; raOptional = userRepository.findByEmail(raEmail);</b>
+<b class="nc">&nbsp;        if (raOptional.isEmpty()) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(404).body(&quot;User not found with email: &quot; + raEmail);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        User ra = raOptional.get();</b>
+&nbsp;
+&nbsp;        // Verify user is an RA
+<b class="nc">&nbsp;        if (!&quot;RESIDENT_ASSISTANT&quot;.equalsIgnoreCase(ra.getRole())) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(403).body(&quot;User is not an RA and cannot update calendar events&quot;);</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Fetch the calendar event
+<b class="nc">&nbsp;        Optional&lt;CalendarEvent&gt; eventOptional = calendarEventRepository.findById(eventId);</b>
+<b class="nc">&nbsp;        if (eventOptional.isEmpty()) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(404).body(&quot;Calendar event not found with ID: &quot; + eventId);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        CalendarEvent event = eventOptional.get();</b>
+&nbsp;
+&nbsp;        // Verify the RA created the event
+<b class="nc">&nbsp;        if (!event.getCreatedBy().getId().equals(ra.getId())) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(403).body(&quot;You can only update events you created&quot;);</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Update fields if provided
+<b class="nc">&nbsp;        if (requestBody.containsKey(&quot;name&quot;) &amp;&amp; !requestBody.get(&quot;name&quot;).toString().trim().isEmpty()) {</b>
+<b class="nc">&nbsp;            event.setName(requestBody.get(&quot;name&quot;).toString());</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        if (requestBody.containsKey(&quot;description&quot;) &amp;&amp; !requestBody.get(&quot;description&quot;).toString().trim().isEmpty()) {</b>
+<b class="nc">&nbsp;            event.setDescription(requestBody.get(&quot;description&quot;).toString());</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        if (requestBody.containsKey(&quot;eventDateTime&quot;)) {</b>
+&nbsp;            try {
+<b class="nc">&nbsp;                String dateTimeStr = requestBody.get(&quot;eventDateTime&quot;).toString();</b>
+<b class="nc">&nbsp;                LocalDateTime eventDateTime = LocalDateTime.parse(dateTimeStr, DateTimeFormatter.ISO_LOCAL_DATE_TIME);</b>
+<b class="nc">&nbsp;                event.setEventDateTime(eventDateTime);</b>
+&nbsp;            } catch (DateTimeParseException e) {
+<b class="nc">&nbsp;                return ResponseEntity.badRequest().body(&quot;Invalid date-time format. Please use ISO 8601 format (e.g., 2025-11-10T14:30:00)&quot;);</b>
+&nbsp;            }
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        calendarEventRepository.save(event);</b>
+&nbsp;
+&nbsp;        // Convert to DTO
+<b class="nc">&nbsp;        CalendarEventDTO dto = new CalendarEventDTO();</b>
+<b class="nc">&nbsp;        dto.setId(event.getId());</b>
+<b class="nc">&nbsp;        dto.setType(&quot;RA_EVENT&quot;);</b>
+<b class="nc">&nbsp;        dto.setTitle(event.getName());</b>
+<b class="nc">&nbsp;        dto.setDescription(event.getDescription());</b>
+<b class="nc">&nbsp;        dto.setDueDate(event.getEventDateTime() != null ? event.getEventDateTime().toString() : null);</b>
+<b class="nc">&nbsp;        dto.setCreatedDate(event.getCreatedDate() != null ? event.getCreatedDate().toString() : null);</b>
+<b class="nc">&nbsp;        dto.setAddedByEmail(ra.getEmail());</b>
+<b class="nc">&nbsp;        dto.setAddedByName(ra.getName());</b>
+&nbsp;
+<b class="nc">&nbsp;        return ResponseEntity.ok(Map.of(</b>
+&nbsp;                &quot;message&quot;, &quot;Calendar event updated successfully&quot;,
+&nbsp;                &quot;event&quot;, dto
+&nbsp;        ));
+&nbsp;    }
+&nbsp;
+&nbsp;    // Create a calendar event for roommates - visible to all roommates in the same apartment
+&nbsp;    @PostMapping(&quot;/roommate/event&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; createCalendarEventForRoommate(@RequestBody Map&lt;String, Object&gt; requestBody) {
+&nbsp;        // Validation
+<b class="nc">&nbsp;        if (!requestBody.containsKey(&quot;name&quot;) || requestBody.get(&quot;name&quot;).toString().trim().isEmpty()) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.badRequest().body(&quot;Event name is required&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        if (!requestBody.containsKey(&quot;description&quot;) || requestBody.get(&quot;description&quot;).toString().trim().isEmpty()) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.badRequest().body(&quot;Event description is required&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        if (!requestBody.containsKey(&quot;eventDateTime&quot;)) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.badRequest().body(&quot;Event date and time are required&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        if (!requestBody.containsKey(&quot;roommateEmail&quot;)) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.badRequest().body(&quot;Roommate email is required&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        String roommateEmail = requestBody.get(&quot;roommateEmail&quot;).toString();</b>
+&nbsp;
+&nbsp;        // Fetch roommate user by email
+<b class="nc">&nbsp;        Optional&lt;User&gt; roommateOptional = userRepository.findByEmail(roommateEmail);</b>
+<b class="nc">&nbsp;        if (roommateOptional.isEmpty()) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(404).body(&quot;User not found with email: &quot; + roommateEmail);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        User roommate = roommateOptional.get();</b>
+&nbsp;
+&nbsp;        // Verify user is a roommate (not an RA)
+<b class="nc">&nbsp;        if (&quot;RESIDENT_ASSISTANT&quot;.equalsIgnoreCase(roommate.getRole())) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(403).body(&quot;RAs should use the /ra/event endpoint&quot;);</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Get the apartment of this roommate
+<b class="nc">&nbsp;        Apartment apartment = roommate.getApartment();</b>
+<b class="nc">&nbsp;        if (apartment == null) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(400).body(&quot;Roommate is not assigned to an apartment&quot;);</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Parse event date and time
+&nbsp;        LocalDateTime eventDateTime;
+&nbsp;        try {
+<b class="nc">&nbsp;            String dateTimeStr = requestBody.get(&quot;eventDateTime&quot;).toString();</b>
+&nbsp;            // Try to parse ISO 8601 format (e.g., &quot;2025-11-10T14:30:00&quot;)
+<b class="nc">&nbsp;            eventDateTime = LocalDateTime.parse(dateTimeStr, DateTimeFormatter.ISO_LOCAL_DATE_TIME);</b>
+&nbsp;        } catch (DateTimeParseException e) {
+<b class="nc">&nbsp;            return ResponseEntity.badRequest().body(&quot;Invalid date-time format. Please use ISO 8601 format (e.g., 2025-11-10T14:30:00)&quot;);</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Create calendar event for the apartment
+<b class="nc">&nbsp;        CalendarEvent calendarEvent = new CalendarEvent();</b>
+<b class="nc">&nbsp;        calendarEvent.setName(requestBody.get(&quot;name&quot;).toString());</b>
+<b class="nc">&nbsp;        calendarEvent.setDescription(requestBody.get(&quot;description&quot;).toString());</b>
+<b class="nc">&nbsp;        calendarEvent.setEventDateTime(eventDateTime);</b>
+<b class="nc">&nbsp;        calendarEvent.setApartment(apartment);</b>
+<b class="nc">&nbsp;        calendarEvent.setCreatedBy(roommate);</b>
+&nbsp;
+<b class="nc">&nbsp;        calendarEventRepository.save(calendarEvent);</b>
+&nbsp;
+&nbsp;        // Convert to DTO
+<b class="nc">&nbsp;        CalendarEventDTO dto = new CalendarEventDTO();</b>
+<b class="nc">&nbsp;        dto.setId(calendarEvent.getId());</b>
+<b class="nc">&nbsp;        dto.setType(&quot;ROOMMATE_EVENT&quot;);</b>
+<b class="nc">&nbsp;        dto.setTitle(calendarEvent.getName());</b>
+<b class="nc">&nbsp;        dto.setDescription(calendarEvent.getDescription());</b>
+<b class="nc">&nbsp;        dto.setDueDate(calendarEvent.getEventDateTime().toString());</b>
+<b class="nc">&nbsp;        dto.setCreatedDate(calendarEvent.getCreatedDate().toString());</b>
+<b class="nc">&nbsp;        dto.setAddedByEmail(roommate.getEmail());</b>
+<b class="nc">&nbsp;        dto.setAddedByName(roommate.getName());</b>
+&nbsp;
+<b class="nc">&nbsp;        return ResponseEntity.ok(Map.of(</b>
+<b class="nc">&nbsp;                &quot;message&quot;, &quot;Calendar event created successfully for apartment &quot; + apartment.getApartmentNumber(),</b>
+&nbsp;                &quot;event&quot;, dto
+&nbsp;        ));
+&nbsp;    }
+&nbsp;
+&nbsp;    // Get all calendar events created by a roommate for their apartment
+&nbsp;    @GetMapping(&quot;/roommate/events&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; getRoommateCalendarEvents(@RequestParam String roommateEmail) {
+&nbsp;        // Fetch roommate user by email
+<b class="nc">&nbsp;        Optional&lt;User&gt; roommateOptional = userRepository.findByEmail(roommateEmail);</b>
+<b class="nc">&nbsp;        if (roommateOptional.isEmpty()) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(404).body(&quot;User not found with email: &quot; + roommateEmail);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        User roommate = roommateOptional.get();</b>
+&nbsp;
+&nbsp;        // Verify user is a roommate (not an RA)
+<b class="nc">&nbsp;        if (&quot;RESIDENT_ASSISTANT&quot;.equalsIgnoreCase(roommate.getRole())) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(403).body(&quot;RAs should use the /ra/events endpoint&quot;);</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Get the apartment of this roommate
+<b class="nc">&nbsp;        Apartment apartment = roommate.getApartment();</b>
+<b class="nc">&nbsp;        if (apartment == null) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(400).body(&quot;Roommate is not assigned to an apartment&quot;);</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Get all calendar events created by this roommate in their apartment
+<b class="nc">&nbsp;        List&lt;CalendarEvent&gt; calendarEvents = calendarEventRepository.findByApartmentAndCreatedBy(apartment, roommate);</b>
+&nbsp;
+<b class="nc">&nbsp;        List&lt;CalendarEventDTO&gt; dtos = new ArrayList&lt;&gt;();</b>
+<b class="nc">&nbsp;        for (CalendarEvent event : calendarEvents) {</b>
+<b class="nc">&nbsp;            CalendarEventDTO dto = new CalendarEventDTO();</b>
+<b class="nc">&nbsp;            dto.setId(event.getId());</b>
+<b class="nc">&nbsp;            dto.setType(&quot;CALENDAR_EVENT&quot;);</b>
+<b class="nc">&nbsp;            dto.setTitle(event.getName());</b>
+<b class="nc">&nbsp;            dto.setDescription(event.getDescription());</b>
+<b class="nc">&nbsp;            dto.setDueDate(event.getEventDateTime() != null ? event.getEventDateTime().toString() : null);</b>
+<b class="nc">&nbsp;            dto.setCreatedDate(event.getCreatedDate() != null ? event.getCreatedDate().toString() : null);</b>
+<b class="nc">&nbsp;            dto.setAddedByEmail(event.getCreatedBy().getEmail());</b>
+<b class="nc">&nbsp;            dto.setAddedByName(event.getCreatedBy().getName());</b>
+<b class="nc">&nbsp;            dtos.add(dto);</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Sort by event date time
+<b class="nc">&nbsp;        dtos.sort(Comparator.comparing(CalendarEventDTO::getDueDate,</b>
+<b class="nc">&nbsp;                Comparator.nullsLast(Comparator.naturalOrder())));</b>
+&nbsp;
+<b class="nc">&nbsp;        return ResponseEntity.ok(Map.of(</b>
+<b class="nc">&nbsp;                &quot;message&quot;, &quot;Retrieved &quot; + dtos.size() + &quot; calendar event(s) for roommate&quot;,</b>
+&nbsp;                &quot;events&quot;, dtos
+&nbsp;        ));
+&nbsp;    }
+&nbsp;
+&nbsp;    // Get a specific calendar event by ID
+&nbsp;    @GetMapping(&quot;/roommate/event/{eventId}&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; getRoommateCalendarEvent(@PathVariable Long eventId, @RequestParam String roommateEmail) {
+&nbsp;        // Fetch roommate user by email
+<b class="nc">&nbsp;        Optional&lt;User&gt; roommateOptional = userRepository.findByEmail(roommateEmail);</b>
+<b class="nc">&nbsp;        if (roommateOptional.isEmpty()) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(404).body(&quot;User not found with email: &quot; + roommateEmail);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        User roommate = roommateOptional.get();</b>
+&nbsp;
+&nbsp;        // Get the apartment of this roommate
+<b class="nc">&nbsp;        Apartment apartment = roommate.getApartment();</b>
+<b class="nc">&nbsp;        if (apartment == null) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(400).body(&quot;Roommate is not assigned to an apartment&quot;);</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Fetch the calendar event
+<b class="nc">&nbsp;        Optional&lt;CalendarEvent&gt; eventOptional = calendarEventRepository.findById(eventId);</b>
+<b class="nc">&nbsp;        if (eventOptional.isEmpty()) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(404).body(&quot;Calendar event not found with ID: &quot; + eventId);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        CalendarEvent event = eventOptional.get();</b>
+&nbsp;
+&nbsp;        // Verify the event belongs to the roommate&#39;s apartment
+<b class="nc">&nbsp;        if (!event.getApartment().getId().equals(apartment.getId())) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(403).body(&quot;Calendar event does not belong to your apartment&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        CalendarEventDTO dto = new CalendarEventDTO();</b>
+<b class="nc">&nbsp;        dto.setId(event.getId());</b>
+<b class="nc">&nbsp;        dto.setType(&quot;CALENDAR_EVENT&quot;);</b>
+<b class="nc">&nbsp;        dto.setTitle(event.getName());</b>
+<b class="nc">&nbsp;        dto.setDescription(event.getDescription());</b>
+<b class="nc">&nbsp;        dto.setDueDate(event.getEventDateTime() != null ? event.getEventDateTime().toString() : null);</b>
+<b class="nc">&nbsp;        dto.setCreatedDate(event.getCreatedDate() != null ? event.getCreatedDate().toString() : null);</b>
+<b class="nc">&nbsp;        dto.setAddedByEmail(event.getCreatedBy().getEmail());</b>
+<b class="nc">&nbsp;        dto.setAddedByName(event.getCreatedBy().getName());</b>
+&nbsp;
+<b class="nc">&nbsp;        return ResponseEntity.ok(Map.of(</b>
+&nbsp;                &quot;message&quot;, &quot;Retrieved calendar event&quot;,
+&nbsp;                &quot;event&quot;, dto
+&nbsp;        ));
+&nbsp;    }
+&nbsp;
+&nbsp;    // Update a calendar event created by a roommate
+&nbsp;    @PutMapping(&quot;/roommate/event/{eventId}&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; updateRoommateCalendarEvent(@PathVariable Long eventId,
+&nbsp;                                                         @RequestBody Map&lt;String, Object&gt; requestBody,
+&nbsp;                                                         @RequestParam String roommateEmail) {
+&nbsp;        // Fetch roommate user by email
+<b class="nc">&nbsp;        Optional&lt;User&gt; roommateOptional = userRepository.findByEmail(roommateEmail);</b>
+<b class="nc">&nbsp;        if (roommateOptional.isEmpty()) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(404).body(&quot;User not found with email: &quot; + roommateEmail);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        User roommate = roommateOptional.get();</b>
+&nbsp;
+&nbsp;        // Get the apartment of this roommate
+<b class="nc">&nbsp;        Apartment apartment = roommate.getApartment();</b>
+<b class="nc">&nbsp;        if (apartment == null) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(400).body(&quot;Roommate is not assigned to an apartment&quot;);</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Fetch the calendar event
+<b class="nc">&nbsp;        Optional&lt;CalendarEvent&gt; eventOptional = calendarEventRepository.findById(eventId);</b>
+<b class="nc">&nbsp;        if (eventOptional.isEmpty()) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(404).body(&quot;Calendar event not found with ID: &quot; + eventId);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        CalendarEvent event = eventOptional.get();</b>
+&nbsp;
+&nbsp;        // Verify the event belongs to the roommate&#39;s apartment
+<b class="nc">&nbsp;        if (!event.getApartment().getId().equals(apartment.getId())) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(403).body(&quot;Calendar event does not belong to your apartment&quot;);</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Verify the roommate is the creator of the event
+<b class="nc">&nbsp;        if (!event.getCreatedBy().getId().equals(roommate.getId())) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(403).body(&quot;You can only update events you created&quot;);</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Update fields if provided
+<b class="nc">&nbsp;        if (requestBody.containsKey(&quot;name&quot;) &amp;&amp; !requestBody.get(&quot;name&quot;).toString().trim().isEmpty()) {</b>
+<b class="nc">&nbsp;            event.setName(requestBody.get(&quot;name&quot;).toString());</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        if (requestBody.containsKey(&quot;description&quot;) &amp;&amp; !requestBody.get(&quot;description&quot;).toString().trim().isEmpty()) {</b>
+<b class="nc">&nbsp;            event.setDescription(requestBody.get(&quot;description&quot;).toString());</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        if (requestBody.containsKey(&quot;eventDateTime&quot;)) {</b>
+&nbsp;            try {
+<b class="nc">&nbsp;                String dateTimeStr = requestBody.get(&quot;eventDateTime&quot;).toString();</b>
+<b class="nc">&nbsp;                LocalDateTime eventDateTime = LocalDateTime.parse(dateTimeStr, DateTimeFormatter.ISO_LOCAL_DATE_TIME);</b>
+<b class="nc">&nbsp;                event.setEventDateTime(eventDateTime);</b>
+&nbsp;            } catch (DateTimeParseException e) {
+<b class="nc">&nbsp;                return ResponseEntity.badRequest().body(&quot;Invalid date-time format. Please use ISO 8601 format (e.g., 2025-11-10T14:30:00)&quot;);</b>
+&nbsp;            }
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        calendarEventRepository.save(event);</b>
+&nbsp;
+<b class="nc">&nbsp;        CalendarEventDTO dto = new CalendarEventDTO();</b>
+<b class="nc">&nbsp;        dto.setId(event.getId());</b>
+<b class="nc">&nbsp;        dto.setType(&quot;CALENDAR_EVENT&quot;);</b>
+<b class="nc">&nbsp;        dto.setTitle(event.getName());</b>
+<b class="nc">&nbsp;        dto.setDescription(event.getDescription());</b>
+<b class="nc">&nbsp;        dto.setDueDate(event.getEventDateTime() != null ? event.getEventDateTime().toString() : null);</b>
+<b class="nc">&nbsp;        dto.setCreatedDate(event.getCreatedDate() != null ? event.getCreatedDate().toString() : null);</b>
+<b class="nc">&nbsp;        dto.setAddedByEmail(event.getCreatedBy().getEmail());</b>
+<b class="nc">&nbsp;        dto.setAddedByName(event.getCreatedBy().getName());</b>
+&nbsp;
+<b class="nc">&nbsp;        return ResponseEntity.ok(Map.of(</b>
+&nbsp;                &quot;message&quot;, &quot;Calendar event updated successfully&quot;,
+&nbsp;                &quot;event&quot;, dto
+&nbsp;        ));
+&nbsp;    }
+&nbsp;
+&nbsp;    // Delete a calendar event created by a roommate
+&nbsp;    @DeleteMapping(&quot;/roommate/event/{eventId}&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; deleteRoommateCalendarEvent(@PathVariable Long eventId, @RequestParam String roommateEmail) {
+&nbsp;        // Fetch roommate user by email
+<b class="nc">&nbsp;        Optional&lt;User&gt; roommateOptional = userRepository.findByEmail(roommateEmail);</b>
+<b class="nc">&nbsp;        if (roommateOptional.isEmpty()) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(404).body(&quot;User not found with email: &quot; + roommateEmail);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        User roommate = roommateOptional.get();</b>
+&nbsp;
+&nbsp;        // Get the apartment of this roommate
+<b class="nc">&nbsp;        Apartment apartment = roommate.getApartment();</b>
+<b class="nc">&nbsp;        if (apartment == null) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(400).body(&quot;Roommate is not assigned to an apartment&quot;);</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Fetch the calendar event
+<b class="nc">&nbsp;        Optional&lt;CalendarEvent&gt; eventOptional = calendarEventRepository.findById(eventId);</b>
+<b class="nc">&nbsp;        if (eventOptional.isEmpty()) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(404).body(&quot;Calendar event not found with ID: &quot; + eventId);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        CalendarEvent event = eventOptional.get();</b>
+&nbsp;
+&nbsp;        // Verify the event belongs to the roommate&#39;s apartment
+<b class="nc">&nbsp;        if (!event.getApartment().getId().equals(apartment.getId())) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(403).body(&quot;Calendar event does not belong to your apartment&quot;);</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Verify the roommate is the creator of the event
+<b class="nc">&nbsp;        if (!event.getCreatedBy().getId().equals(roommate.getId())) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(403).body(&quot;You can only delete events you created&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        calendarEventRepository.delete(event);</b>
+&nbsp;
+<b class="nc">&nbsp;        return ResponseEntity.ok(Map.of(</b>
+&nbsp;                &quot;message&quot;, &quot;Calendar event deleted successfully&quot;,
+&nbsp;                &quot;eventId&quot;, eventId
+&nbsp;        ));
+&nbsp;    }
+&nbsp;
+&nbsp;    // Get all calendar events created by an RA across all apartments they manage
+&nbsp;    @GetMapping(&quot;/ra/events&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; getAllRACalendarEvents(@RequestParam String raEmail) {
+&nbsp;        // Validation
+<b class="nc">&nbsp;        if (raEmail == null || raEmail.trim().isEmpty()) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.badRequest().body(&quot;RA email is required&quot;);</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Fetch RA user by email
+<b class="nc">&nbsp;        Optional&lt;User&gt; raOptional = userRepository.findByEmail(raEmail);</b>
+<b class="nc">&nbsp;        if (raOptional.isEmpty()) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(404).body(&quot;User not found with email: &quot; + raEmail);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        User ra = raOptional.get();</b>
+&nbsp;
+&nbsp;        // Verify user is an RA
+<b class="nc">&nbsp;        if (!&quot;RESIDENT_ASSISTANT&quot;.equalsIgnoreCase(ra.getRole())) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(403).body(&quot;User is not an RA&quot;);</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Get all apartments managed by this RA
+<b class="nc">&nbsp;        List&lt;Apartment&gt; raApartments = apartmentRepository.findByResidentAssistantId(ra.getId());</b>
+<b class="nc">&nbsp;        if (raApartments.isEmpty()) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.ok(Map.of(</b>
+&nbsp;                    &quot;message&quot;, &quot;RA does not manage any apartments&quot;,
+&nbsp;                    &quot;events&quot;, new ArrayList&lt;&gt;()
+&nbsp;            ));
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        List&lt;CalendarEventDTO&gt; allRAEvents = new ArrayList&lt;&gt;();</b>
+&nbsp;
+&nbsp;        // Get all calendar events created by the RA
+<b class="nc">&nbsp;        List&lt;CalendarEvent&gt; raEvents = calendarEventRepository.findByCreatedBy(ra);</b>
+&nbsp;
+<b class="nc">&nbsp;        for (CalendarEvent event : raEvents) {</b>
+<b class="nc">&nbsp;            CalendarEventDTO dto = new CalendarEventDTO();</b>
+<b class="nc">&nbsp;            dto.setId(event.getId());</b>
+<b class="nc">&nbsp;            dto.setType(&quot;RA_EVENT&quot;);</b>
+<b class="nc">&nbsp;            dto.setTitle(event.getName());</b>
+<b class="nc">&nbsp;            dto.setDescription(event.getDescription());</b>
+<b class="nc">&nbsp;            dto.setDueDate(event.getEventDateTime() != null ? event.getEventDateTime().toString() : null);</b>
+<b class="nc">&nbsp;            dto.setCreatedDate(event.getCreatedDate() != null ? event.getCreatedDate().toString() : null);</b>
+<b class="nc">&nbsp;            dto.setAddedByEmail(ra.getEmail());</b>
+<b class="nc">&nbsp;            dto.setAddedByName(ra.getName());</b>
+&nbsp;
+<b class="nc">&nbsp;            allRAEvents.add(dto);</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Sort by event date time in ascending order
+<b class="nc">&nbsp;        allRAEvents.sort(Comparator.comparing(dto -&gt; dto.getDueDate() != null ? dto.getDueDate() : &quot;&quot;));</b>
+&nbsp;
+<b class="nc">&nbsp;        return ResponseEntity.ok(Map.of(</b>
+<b class="nc">&nbsp;                &quot;message&quot;, &quot;Retrieved &quot; + allRAEvents.size() + &quot; calendar event(s) created by RA&quot;,</b>
+&nbsp;                &quot;raEmail&quot;, raEmail,
+<b class="nc">&nbsp;                &quot;apartmentCount&quot;, raApartments.size(),</b>
+<b class="nc">&nbsp;                &quot;eventCount&quot;, allRAEvents.size(),</b>
+&nbsp;                &quot;events&quot;, allRAEvents
+&nbsp;        ));
+&nbsp;    }
+&nbsp;
+&nbsp;    // Delete a calendar event created by an RA
+&nbsp;    @DeleteMapping(&quot;/ra/event/{eventId}&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; deleteRACalendarEvent(@PathVariable Long eventId,
+&nbsp;                                                   @RequestParam String raEmail) {
+&nbsp;        // Validation
+<b class="nc">&nbsp;        if (raEmail == null || raEmail.trim().isEmpty()) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.badRequest().body(&quot;RA email is required&quot;);</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Fetch RA user by email
+<b class="nc">&nbsp;        Optional&lt;User&gt; raOptional = userRepository.findByEmail(raEmail);</b>
+<b class="nc">&nbsp;        if (raOptional.isEmpty()) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(404).body(&quot;User not found with email: &quot; + raEmail);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        User ra = raOptional.get();</b>
+&nbsp;
+&nbsp;        // Verify user is an RA
+<b class="nc">&nbsp;        if (!&quot;RESIDENT_ASSISTANT&quot;.equalsIgnoreCase(ra.getRole())) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(403).body(&quot;User is not an RA and cannot delete RA calendar events&quot;);</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Fetch the calendar event
+<b class="nc">&nbsp;        Optional&lt;CalendarEvent&gt; eventOptional = calendarEventRepository.findById(eventId);</b>
+<b class="nc">&nbsp;        if (eventOptional.isEmpty()) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(404).body(&quot;Calendar event not found with ID: &quot; + eventId);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        CalendarEvent event = eventOptional.get();</b>
+&nbsp;
+&nbsp;        // Verify the RA created the event
+<b class="nc">&nbsp;        if (!event.getCreatedBy().getId().equals(ra.getId())) {</b>
+<b class="nc">&nbsp;            return ResponseEntity.status(403).body(&quot;You can only delete events you created&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        calendarEventRepository.delete(event);</b>
+&nbsp;
+<b class="nc">&nbsp;        return ResponseEntity.ok(Map.of(</b>
+&nbsp;                &quot;message&quot;, &quot;Calendar event deleted successfully&quot;,
+&nbsp;                &quot;eventId&quot;, eventId,
+<b class="nc">&nbsp;                &quot;eventName&quot;, event.getName()</b>
+&nbsp;        ));
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get on-duty calendar events for RA
+&nbsp;     * GET /calendar/ra-on-duty/{raId}
+&nbsp;     */
+&nbsp;    @GetMapping(&quot;/ra-on-duty/{raId}&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; getRAOnDutyCalendar(
+&nbsp;            @PathVariable Long raId,
+&nbsp;            @RequestParam(required = false) String month) {
+&nbsp;        try {
+<b class="nc">&nbsp;            List&lt;RAOnDuty&gt; assignments = raOnDutyService.getOnDutyAssignmentsByRa(raId);</b>
+<b class="nc">&nbsp;            List&lt;RAOnDutyDTO&gt; dtos = raOnDutyService.convertToDTOList(assignments);</b>
+<b class="nc">&nbsp;            return ResponseEntity.ok(dtos);</b>
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(500).body(&quot;Error retrieving RA on-duty calendar: &quot; + e.getMessage());</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-04 20:15</div>
+</div>
+</body>
+</html>

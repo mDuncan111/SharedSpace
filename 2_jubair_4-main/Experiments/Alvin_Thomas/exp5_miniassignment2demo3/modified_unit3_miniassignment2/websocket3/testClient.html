@@ -1,0 +1,101 @@
+<html>
+
+<head>
+  <title>Chat</title>
+</head>
+
+<body>
+  <table>
+    <tr>
+      <td colspan="2">
+        <input type="text" id="username" placeholder="Username" />
+        <button type="button" onclick="connect();">Connect</button>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <textarea readonly="true" rows="10" cols="80" id="log"></textarea>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <input type="text" size="51" id="msg" placeholder="Message" />
+        <button type="button" onclick="send();">Send</button>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <input type="text" id="searchKeyword" placeholder="Search keyword" />
+        <button type="button" onclick="searchMessages();">Search</button>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <input type="text" id="searchKeyword" placeholder="Search keyword" />
+        <button type="button" onclick="searchMessages();">Search</button>
+      </td>
+    </tr>
+  </table>
+</body>
+<script> 
+var ws;
+
+function connect() {
+    var username = document.getElementById("username").value;
+    var url = "ws://localhost:8080/chat/" + username;
+
+    ws = new WebSocket(url);
+
+    ws.onmessage = function(event) {
+        console.log(event.data);
+
+        // display on browser
+        var log = document.getElementById("log");
+        log.innerHTML += event.data + "\n";
+    };
+
+    ws.onopen = function(event) {
+        var log = document.getElementById("log");
+        log.innerHTML += "Connected to " + event.currentTarget.url + "\n";
+    };
+
+function searchMessages() {
+    var keyword = document.getElementById("searchKeyword").value;
+    fetch('http://localhost:8080/api/messages/search?keyword=' + encodeURIComponent(keyword))
+    .then(response => response.json())
+    .then(data => {
+        var log = document.getElementById("log");
+        log.innerHTML += "Search results:\n";
+        data.forEach(msg => {
+            log.innerHTML += msg.userName + ": " + msg.content + " (" + msg.sent + ")\n";
+        });
+    })
+    .catch(error => {
+        console.error('Error:', error);
+    });
+}
+}
+
+function send() {  // this is how to send messages
+    var content = document.getElementById("msg").value;
+    ws.send(content);
+}
+
+function searchMessages() {
+    var keyword = document.getElementById("searchKeyword").value;
+    fetch('http://localhost:8080/api/messages/search?keyword=' + encodeURIComponent(keyword))
+    .then(response => response.json())
+    .then(data => {
+        var log = document.getElementById("log");
+        log.innerHTML += "Search results:\n";
+        data.forEach(msg => {
+            log.innerHTML += msg.userName + ": " + msg.content + " (" + msg.sent + ")\n";
+        });
+    })
+    .catch(error => {
+        console.error('Error:', error);
+    });
+}
+</script>
+
+</html>

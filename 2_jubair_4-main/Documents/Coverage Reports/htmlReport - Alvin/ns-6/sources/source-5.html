@@ -1,0 +1,410 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > IssueReportService</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">coms309.sharedspace.service</a>
+</div>
+
+<h1>Coverage Summary for Class: IssueReportService (coms309.sharedspace.service)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">IssueReportService</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    5.3%
+  </span>
+  <span class="absValue">
+    (1/19)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/56)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0.9%
+  </span>
+  <span class="absValue">
+    (1/116)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package coms309.sharedspace.service;
+&nbsp;
+&nbsp;import coms309.sharedspace.dto.IssueReportCreateRequest;
+&nbsp;import coms309.sharedspace.dto.IssueReportDTO;
+&nbsp;import coms309.sharedspace.model.Apartment;
+&nbsp;import coms309.sharedspace.model.IssueReport;
+&nbsp;import coms309.sharedspace.model.User;
+&nbsp;import coms309.sharedspace.repository.ApartmentRepository;
+&nbsp;import coms309.sharedspace.repository.IssueReportRepository;
+&nbsp;import coms309.sharedspace.repository.UserRepository;
+&nbsp;import org.springframework.beans.factory.annotation.Autowired;
+&nbsp;import org.springframework.stereotype.Service;
+&nbsp;
+&nbsp;import java.time.LocalDateTime;
+&nbsp;import java.util.List;
+&nbsp;import java.util.Optional;
+&nbsp;import java.util.stream.Collectors;
+&nbsp;
+&nbsp;@Service
+<b class="fc">&nbsp;public class IssueReportService {</b>
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private IssueReportRepository issueReportRepository;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private UserRepository userRepository;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private ApartmentRepository apartmentRepository;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Create a new issue report
+&nbsp;     */
+&nbsp;    public IssueReport createIssueReport(IssueReportCreateRequest request, User reporter) {
+<b class="nc">&nbsp;        if (request.getTitle() == null || request.getTitle().trim().isEmpty()) {</b>
+<b class="nc">&nbsp;            throw new IllegalArgumentException(&quot;Issue title is required&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        if (request.getDescription() == null || request.getDescription().trim().isEmpty()) {</b>
+<b class="nc">&nbsp;            throw new IllegalArgumentException(&quot;Issue description is required&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        if (request.getApartmentId() == null) {</b>
+<b class="nc">&nbsp;            throw new IllegalArgumentException(&quot;Apartment ID is required&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        Optional&lt;Apartment&gt; apartmentOptional = apartmentRepository.findById(request.getApartmentId());</b>
+<b class="nc">&nbsp;        if (apartmentOptional.isEmpty()) {</b>
+<b class="nc">&nbsp;            throw new IllegalArgumentException(&quot;Apartment not found&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        Apartment apartment = apartmentOptional.get();</b>
+&nbsp;
+<b class="nc">&nbsp;        IssueReport report = new IssueReport();</b>
+<b class="nc">&nbsp;        report.setTitle(request.getTitle());</b>
+<b class="nc">&nbsp;        report.setDescription(request.getDescription());</b>
+<b class="nc">&nbsp;        report.setApartment(apartment);</b>
+<b class="nc">&nbsp;        report.setReportedBy(reporter);</b>
+<b class="nc">&nbsp;        report.setPriority(request.getPriority() != null ? request.getPriority() : &quot;NORMAL&quot;);</b>
+<b class="nc">&nbsp;        report.setStatus(&quot;OPEN&quot;);</b>
+&nbsp;
+<b class="nc">&nbsp;        return issueReportRepository.save(report);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Update an issue report
+&nbsp;     */
+&nbsp;    public IssueReport updateIssueReport(Long id, IssueReportCreateRequest request) {
+<b class="nc">&nbsp;        Optional&lt;IssueReport&gt; existing = issueReportRepository.findById(id);</b>
+<b class="nc">&nbsp;        if (existing.isEmpty()) {</b>
+<b class="nc">&nbsp;            throw new IllegalArgumentException(&quot;Issue report not found&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        IssueReport report = existing.get();</b>
+&nbsp;
+<b class="nc">&nbsp;        if (request.getTitle() != null &amp;&amp; !request.getTitle().isEmpty()) {</b>
+<b class="nc">&nbsp;            report.setTitle(request.getTitle());</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        if (request.getDescription() != null &amp;&amp; !request.getDescription().isEmpty()) {</b>
+<b class="nc">&nbsp;            report.setDescription(request.getDescription());</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        if (request.getPriority() != null &amp;&amp; !request.getPriority().isEmpty()) {</b>
+<b class="nc">&nbsp;            report.setPriority(request.getPriority());</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        return issueReportRepository.save(report);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get an issue report by ID
+&nbsp;     */
+&nbsp;    public Optional&lt;IssueReport&gt; getIssueReport(Long id) {
+<b class="nc">&nbsp;        return issueReportRepository.findById(id);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get all issue reports
+&nbsp;     */
+&nbsp;    public List&lt;IssueReport&gt; getAllIssueReports() {
+<b class="nc">&nbsp;        return issueReportRepository.findAll();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get all active issues (OPEN and IN_PROGRESS)
+&nbsp;     */
+&nbsp;    public List&lt;IssueReport&gt; getActiveIssues() {
+<b class="nc">&nbsp;        return issueReportRepository.findAll().stream()</b>
+<b class="nc">&nbsp;                .filter(r -&gt; &quot;OPEN&quot;.equals(r.getStatus()) || &quot;IN_PROGRESS&quot;.equals(r.getStatus()))</b>
+<b class="nc">&nbsp;                .collect(Collectors.toList());</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get all urgent issues
+&nbsp;     */
+&nbsp;    public List&lt;IssueReport&gt; getUrgentIssues() {
+<b class="nc">&nbsp;        return issueReportRepository.findAll().stream()</b>
+<b class="nc">&nbsp;                .filter(r -&gt; &quot;URGENT&quot;.equals(r.getPriority()))</b>
+<b class="nc">&nbsp;                .collect(Collectors.toList());</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get issues for a specific apartment
+&nbsp;     */
+&nbsp;    public List&lt;IssueReport&gt; getIssueReportsForApartment(Long apartmentId) {
+<b class="nc">&nbsp;        Optional&lt;Apartment&gt; apartmentOptional = apartmentRepository.findById(apartmentId);</b>
+<b class="nc">&nbsp;        if (apartmentOptional.isEmpty()) {</b>
+<b class="nc">&nbsp;            throw new IllegalArgumentException(&quot;Apartment not found&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        Apartment apartment = apartmentOptional.get();</b>
+<b class="nc">&nbsp;        return issueReportRepository.findAll().stream()</b>
+<b class="nc">&nbsp;                .filter(r -&gt; r.getApartment().getId().equals(apartment.getId()))</b>
+<b class="nc">&nbsp;                .collect(Collectors.toList());</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get unresolved issues for a specific apartment
+&nbsp;     */
+&nbsp;    public List&lt;IssueReport&gt; getUnresolvedIssuesForApartment(Long apartmentId) {
+<b class="nc">&nbsp;        Optional&lt;Apartment&gt; apartmentOptional = apartmentRepository.findById(apartmentId);</b>
+<b class="nc">&nbsp;        if (apartmentOptional.isEmpty()) {</b>
+<b class="nc">&nbsp;            throw new IllegalArgumentException(&quot;Apartment not found&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        Apartment apartment = apartmentOptional.get();</b>
+<b class="nc">&nbsp;        return issueReportRepository.findAll().stream()</b>
+<b class="nc">&nbsp;                .filter(r -&gt; r.getApartment().getId().equals(apartment.getId()) &amp;&amp; !&quot;CLOSED&quot;.equals(r.getStatus()))</b>
+<b class="nc">&nbsp;                .collect(Collectors.toList());</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get issues assigned to a specific user
+&nbsp;     */
+&nbsp;    public List&lt;IssueReport&gt; getIssuesAssignedTo(Long userId) {
+<b class="nc">&nbsp;        Optional&lt;User&gt; userOptional = userRepository.findById(userId);</b>
+<b class="nc">&nbsp;        if (userOptional.isEmpty()) {</b>
+<b class="nc">&nbsp;            throw new IllegalArgumentException(&quot;User not found&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        User user = userOptional.get();</b>
+<b class="nc">&nbsp;        return issueReportRepository.findAll().stream()</b>
+<b class="nc">&nbsp;                .filter(r -&gt; r.getAssignedTo() != null &amp;&amp; r.getAssignedTo().getId().equals(user.getId()))</b>
+<b class="nc">&nbsp;                .collect(Collectors.toList());</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get issues reported by a specific user
+&nbsp;     */
+&nbsp;    public List&lt;IssueReport&gt; getIssuesReportedBy(Long userId) {
+<b class="nc">&nbsp;        Optional&lt;User&gt; userOptional = userRepository.findById(userId);</b>
+<b class="nc">&nbsp;        if (userOptional.isEmpty()) {</b>
+<b class="nc">&nbsp;            throw new IllegalArgumentException(&quot;User not found&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        User user = userOptional.get();</b>
+<b class="nc">&nbsp;        return issueReportRepository.findAll().stream()</b>
+<b class="nc">&nbsp;                .filter(r -&gt; r.getReportedBy().getId().equals(user.getId()))</b>
+<b class="nc">&nbsp;                .collect(Collectors.toList());</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Assign issue to a user
+&nbsp;     */
+&nbsp;    public IssueReport assignIssue(Long id, Long userId) {
+<b class="nc">&nbsp;        Optional&lt;IssueReport&gt; reportOptional = issueReportRepository.findById(id);</b>
+<b class="nc">&nbsp;        if (reportOptional.isEmpty()) {</b>
+<b class="nc">&nbsp;            throw new IllegalArgumentException(&quot;Issue report not found&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        Optional&lt;User&gt; userOptional = userRepository.findById(userId);</b>
+<b class="nc">&nbsp;        if (userOptional.isEmpty()) {</b>
+<b class="nc">&nbsp;            throw new IllegalArgumentException(&quot;User not found&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        IssueReport report = reportOptional.get();</b>
+<b class="nc">&nbsp;        report.setAssignedTo(userOptional.get());</b>
+<b class="nc">&nbsp;        report.setStatus(&quot;IN_PROGRESS&quot;);</b>
+&nbsp;
+<b class="nc">&nbsp;        return issueReportRepository.save(report);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Resolve an issue
+&nbsp;     */
+&nbsp;    public IssueReport resolveIssue(Long id, String resolution) {
+<b class="nc">&nbsp;        Optional&lt;IssueReport&gt; reportOptional = issueReportRepository.findById(id);</b>
+<b class="nc">&nbsp;        if (reportOptional.isEmpty()) {</b>
+<b class="nc">&nbsp;            throw new IllegalArgumentException(&quot;Issue report not found&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        IssueReport report = reportOptional.get();</b>
+<b class="nc">&nbsp;        report.setStatus(&quot;RESOLVED&quot;);</b>
+<b class="nc">&nbsp;        report.setResolution(resolution);</b>
+&nbsp;
+<b class="nc">&nbsp;        return issueReportRepository.save(report);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Close an issue
+&nbsp;     */
+&nbsp;    public IssueReport closeIssue(Long id) {
+<b class="nc">&nbsp;        Optional&lt;IssueReport&gt; reportOptional = issueReportRepository.findById(id);</b>
+<b class="nc">&nbsp;        if (reportOptional.isEmpty()) {</b>
+<b class="nc">&nbsp;            throw new IllegalArgumentException(&quot;Issue report not found&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        IssueReport report = reportOptional.get();</b>
+<b class="nc">&nbsp;        report.setStatus(&quot;CLOSED&quot;);</b>
+&nbsp;
+<b class="nc">&nbsp;        return issueReportRepository.save(report);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Delete an issue report
+&nbsp;     */
+&nbsp;    public void deleteIssueReport(Long id) {
+<b class="nc">&nbsp;        Optional&lt;IssueReport&gt; reportOptional = issueReportRepository.findById(id);</b>
+<b class="nc">&nbsp;        if (reportOptional.isEmpty()) {</b>
+<b class="nc">&nbsp;            throw new IllegalArgumentException(&quot;Issue report not found&quot;);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        issueReportRepository.deleteById(id);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get issues by date range
+&nbsp;     */
+&nbsp;    public List&lt;IssueReport&gt; getIssuesByDateRange(LocalDateTime start, LocalDateTime end) {
+<b class="nc">&nbsp;        return issueReportRepository.findAll().stream()</b>
+<b class="nc">&nbsp;                .filter(r -&gt; {</b>
+&nbsp;                    // Assuming created date is available or you can filter by id/timestamp
+<b class="nc">&nbsp;                    return true;</b>
+&nbsp;                })
+<b class="nc">&nbsp;                .collect(Collectors.toList());</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Convert IssueReport entity to DTO
+&nbsp;     */
+&nbsp;    public IssueReportDTO convertToDTO(IssueReport report) {
+<b class="nc">&nbsp;        IssueReportDTO dto = new IssueReportDTO();</b>
+<b class="nc">&nbsp;        dto.setId(report.getId());</b>
+<b class="nc">&nbsp;        dto.setTitle(report.getTitle());</b>
+<b class="nc">&nbsp;        dto.setDescription(report.getDescription());</b>
+<b class="nc">&nbsp;        dto.setApartmentId(report.getApartment().getId());</b>
+<b class="nc">&nbsp;        dto.setApartmentNumber(report.getApartment().getApartmentNumber());</b>
+<b class="nc">&nbsp;        dto.setReportedById(report.getReportedBy().getId());</b>
+<b class="nc">&nbsp;        dto.setReportedByName(report.getReportedBy().getName());</b>
+<b class="nc">&nbsp;        dto.setStatus(report.getStatus());</b>
+<b class="nc">&nbsp;        dto.setPriority(report.getPriority());</b>
+&nbsp;
+<b class="nc">&nbsp;        if (report.getAssignedTo() != null) {</b>
+<b class="nc">&nbsp;            dto.setAssignedToId(report.getAssignedTo().getId());</b>
+<b class="nc">&nbsp;            dto.setAssignedToName(report.getAssignedTo().getName());</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        if (report.getResolution() != null) {</b>
+<b class="nc">&nbsp;            dto.setResolution(report.getResolution());</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        return dto;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Convert list of IssueReport entities to DTOs
+&nbsp;     */
+&nbsp;    public List&lt;IssueReportDTO&gt; convertToDTOList(List&lt;IssueReport&gt; reports) {
+<b class="nc">&nbsp;        return reports.stream()</b>
+<b class="nc">&nbsp;                .map(this::convertToDTO)</b>
+<b class="nc">&nbsp;                .collect(Collectors.toList());</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-04 20:15</div>
+</div>
+</body>
+</html>

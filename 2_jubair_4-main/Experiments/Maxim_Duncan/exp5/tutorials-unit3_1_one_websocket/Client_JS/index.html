@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>WebSocket Chat</title>
+    <link rel="stylesheet" type="text/css" href="style.css">
+</head>
+<body>
+<div id="wrapper">
+    <h2>Public Chat Room</h2>
+
+    <div id="addDeviceForm">
+            <span>
+                <label for="wsserver">WebSocket Server:</label>
+                <input type="text" id="wsserver" placeholder="ws://localhost:8080/chat/" value="ws://localhost:8080/chat/">
+            </span>
+
+        <span>
+                <label for="username">Username:</label>
+                <input type="text" id="username" placeholder="Enter your username">
+            </span>
+
+        <span>
+                <button class="button" onclick="connect();">Connect</button>
+            </span>
+    </div>
+
+    <div id="content">
+        <textarea id="log" readonly rows="15" placeholder="Chat messages will appear here..."></textarea>
+
+        <div style="margin-top:10px;">
+            <input type="text" id="msg" placeholder="Type your message...">
+            <button class="button" onclick="send();">Send</button>
+        </div>
+    </div>
+</div>
+
+<script src="websocket.js"></script>
+</body>
+</html>

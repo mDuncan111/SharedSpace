@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">SharedSpace</string>
+    <string name="max_prep_time_30">Max Prep Time: 30 min</string>
+    <string name="max_prep_time_format">Max Prep Time: %d min</string>
+
+    <!-- RA Chat Interface Strings -->
+    <string name="no_rooms_assigned">No rooms assigned yet</string>
+    <string name="select_room_instruction">Select a room to view chat:</string>
+    <string name="room_number_format">Room %s</string>
+    <string name="loading_chat">Loading chat for Room %s...</string>
+    <string name="ra_chats">RA Chats</string>
+    <string name="my_rooms">My Rooms</string>
+    <string name="loading_rooms">Loading rooms...</string>
+    <string name="chat_with_residents">💬 Chat with Your Residents</string>
+    <string name="chat_info_text">Select a room to access the group chat with all residents in that apartment. Stay connected and address concerns quickly.</string>
+    <string name="back_button">&lt;</string>
+</resources>

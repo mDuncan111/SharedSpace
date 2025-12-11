@@ -1,0 +1,92 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > MaintenanceRequestRepository</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">coms309.sharedspace.repository</a>
+</div>
+
+<h1>Coverage Summary for Class: MaintenanceRequestRepository (coms309.sharedspace.repository)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+</tr>
+<tr>
+  <td class="name">MaintenanceRequestRepository</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package coms309.sharedspace.repository;
+&nbsp;
+&nbsp;import coms309.sharedspace.model.MaintenanceRequest;
+&nbsp;import org.springframework.data.jpa.repository.JpaRepository;
+&nbsp;import org.springframework.stereotype.Repository;
+&nbsp;
+&nbsp;import java.util.List;
+&nbsp;
+&nbsp;@Repository
+&nbsp;public interface MaintenanceRequestRepository extends JpaRepository&lt;MaintenanceRequest, Long&gt; {
+&nbsp;
+&nbsp;    // Find all maintenance requests for a specific apartment
+&nbsp;    List&lt;MaintenanceRequest&gt; findByApartmentId(Long apartmentId);
+&nbsp;
+&nbsp;    // Find maintenance requests by status
+&nbsp;    List&lt;MaintenanceRequest&gt; findByStatus(String status);
+&nbsp;
+&nbsp;    // Find maintenance requests by apartment and status
+&nbsp;    List&lt;MaintenanceRequest&gt; findByApartmentIdAndStatus(Long apartmentId, String status);
+&nbsp;
+&nbsp;    // Find maintenance requests created by a specific user
+&nbsp;    List&lt;MaintenanceRequest&gt; findByCreatedById(Long userId);
+&nbsp;}
+&nbsp;
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-04 20:15</div>
+</div>
+</body>
+</html>

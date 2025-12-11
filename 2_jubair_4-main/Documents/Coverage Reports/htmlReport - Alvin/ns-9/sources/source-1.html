@@ -1,0 +1,96 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > CalendarEventRepository</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">coms309.sharedspace.repository</a>
+</div>
+
+<h1>Coverage Summary for Class: CalendarEventRepository (coms309.sharedspace.repository)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+</tr>
+<tr>
+  <td class="name">CalendarEventRepository</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package coms309.sharedspace.repository;
+&nbsp;
+&nbsp;import coms309.sharedspace.model.CalendarEvent;
+&nbsp;import coms309.sharedspace.model.Apartment;
+&nbsp;import coms309.sharedspace.model.User;
+&nbsp;import org.springframework.data.jpa.repository.JpaRepository;
+&nbsp;import org.springframework.stereotype.Repository;
+&nbsp;import java.util.List;
+&nbsp;
+&nbsp;@Repository
+&nbsp;public interface CalendarEventRepository extends JpaRepository&lt;CalendarEvent, Long&gt; {
+&nbsp;
+&nbsp;    // Find calendar events by apartment
+&nbsp;    List&lt;CalendarEvent&gt; findByApartment(Apartment apartment);
+&nbsp;
+&nbsp;    // Find calendar events by apartment, ordered by event date
+&nbsp;    List&lt;CalendarEvent&gt; findByApartmentOrderByEventDateTimeAsc(Apartment apartment);
+&nbsp;
+&nbsp;    // Find calendar events created by a specific user
+&nbsp;    List&lt;CalendarEvent&gt; findByCreatedBy(User user);
+&nbsp;
+&nbsp;    // Find calendar events by apartment ID
+&nbsp;    List&lt;CalendarEvent&gt; findByApartmentId(Long apartmentId);
+&nbsp;
+&nbsp;    // Find calendar events by apartment and creator
+&nbsp;    List&lt;CalendarEvent&gt; findByApartmentAndCreatedBy(Apartment apartment, User createdBy);
+&nbsp;}
+&nbsp;
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-04 20:15</div>
+</div>
+</body>
+</html>

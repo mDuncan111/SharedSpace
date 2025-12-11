@@ -1,0 +1,520 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > LostAndFoundController</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">coms309.sharedspace.controller</a>
+</div>
+
+<h1>Coverage Summary for Class: LostAndFoundController (coms309.sharedspace.controller)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">LostAndFoundController</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    5.9%
+  </span>
+  <span class="absValue">
+    (1/17)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/60)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0.8%
+  </span>
+  <span class="absValue">
+    (1/132)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package coms309.sharedspace.controller;
+&nbsp;
+&nbsp;import coms309.sharedspace.dto.LostAndFoundDTO;
+&nbsp;import coms309.sharedspace.model.LostAndFound;
+&nbsp;import coms309.sharedspace.model.User;
+&nbsp;import coms309.sharedspace.repository.UserRepository;
+&nbsp;import coms309.sharedspace.service.LostAndFoundService;
+&nbsp;import org.springframework.beans.factory.annotation.Autowired;
+&nbsp;import org.springframework.http.MediaType;
+&nbsp;import org.springframework.http.ResponseEntity;
+&nbsp;import org.springframework.web.bind.annotation.*;
+&nbsp;import org.springframework.web.multipart.MultipartFile;
+&nbsp;
+&nbsp;import java.io.IOException;
+&nbsp;import java.nio.file.Files;
+&nbsp;import java.nio.file.Path;
+&nbsp;import java.nio.file.Paths;
+&nbsp;import java.util.List;
+&nbsp;import java.util.Map;
+&nbsp;import java.util.Optional;
+&nbsp;import java.util.stream.Collectors;
+&nbsp;
+&nbsp;@RestController
+&nbsp;@RequestMapping(&quot;/lostandfound&quot;)
+<b class="fc">&nbsp;public class LostAndFoundController {</b>
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private LostAndFoundService lostAndFoundService;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private UserRepository userRepository;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Create a new lost and found post
+&nbsp;     * POST /lostandfound/create
+&nbsp;     */
+&nbsp;    @PostMapping(&quot;/create&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; createLostAndFound(
+&nbsp;            @RequestParam String userEmail,
+&nbsp;            @RequestParam String title,
+&nbsp;            @RequestParam String description,
+&nbsp;            @RequestParam String status, // &quot;LOST&quot; or &quot;FOUND&quot;
+&nbsp;            @RequestParam(required = false) String category,
+&nbsp;            @RequestParam(required = false) String location,
+&nbsp;            @RequestParam(required = false) MultipartFile image) {
+&nbsp;        try {
+&nbsp;            // Validate user
+<b class="nc">&nbsp;            Optional&lt;User&gt; userOptional = userRepository.findByEmail(userEmail);</b>
+<b class="nc">&nbsp;            if (userOptional.isEmpty()) {</b>
+<b class="nc">&nbsp;                return ResponseEntity.status(404).body(Map.of(&quot;error&quot;, &quot;User not found with email: &quot; + userEmail));</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            User user = userOptional.get();</b>
+&nbsp;
+&nbsp;            // Validate required fields
+<b class="nc">&nbsp;            if (title == null || title.trim().isEmpty()) {</b>
+<b class="nc">&nbsp;                return ResponseEntity.badRequest().body(Map.of(&quot;error&quot;, &quot;Title cannot be empty&quot;));</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            if (description == null || description.trim().isEmpty()) {</b>
+<b class="nc">&nbsp;                return ResponseEntity.badRequest().body(Map.of(&quot;error&quot;, &quot;Description cannot be empty&quot;));</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            if (status == null || (!status.equalsIgnoreCase(&quot;LOST&quot;) &amp;&amp; !status.equalsIgnoreCase(&quot;FOUND&quot;))) {</b>
+<b class="nc">&nbsp;                return ResponseEntity.badRequest().body(Map.of(&quot;error&quot;, &quot;Status must be either LOST or FOUND&quot;));</b>
+&nbsp;            }
+&nbsp;
+&nbsp;            // Upload image if provided
+<b class="nc">&nbsp;            String imageUrl = null;</b>
+<b class="nc">&nbsp;            if (image != null &amp;&amp; !image.isEmpty()) {</b>
+&nbsp;                try {
+<b class="nc">&nbsp;                    imageUrl = lostAndFoundService.uploadImage(image);</b>
+&nbsp;                } catch (IllegalArgumentException e) {
+<b class="nc">&nbsp;                    return ResponseEntity.badRequest().body(Map.of(&quot;error&quot;, e.getMessage()));</b>
+&nbsp;                } catch (IOException e) {
+<b class="nc">&nbsp;                    return ResponseEntity.status(500).body(Map.of(&quot;error&quot;, &quot;Failed to upload image: &quot; + e.getMessage()));</b>
+&nbsp;                }
+&nbsp;            }
+&nbsp;
+&nbsp;            // Create lost and found post
+<b class="nc">&nbsp;            LostAndFound post = lostAndFoundService.createLostAndFound(</b>
+<b class="nc">&nbsp;                    title.trim(),</b>
+<b class="nc">&nbsp;                    description.trim(),</b>
+<b class="nc">&nbsp;                    status.toUpperCase(),</b>
+<b class="nc">&nbsp;                    category != null ? category.trim() : null,</b>
+<b class="nc">&nbsp;                    location != null ? location.trim() : null,</b>
+&nbsp;                    user,
+&nbsp;                    imageUrl
+&nbsp;            );
+&nbsp;
+<b class="nc">&nbsp;            return ResponseEntity.ok(new LostAndFoundDTO(post));</b>
+&nbsp;
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(500).body(Map.of(&quot;error&quot;, &quot;An error occurred: &quot; + e.getMessage()));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get all lost and found posts
+&nbsp;     * GET /lostandfound/all
+&nbsp;     */
+&nbsp;    @GetMapping(&quot;/all&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; getAllLostAndFound() {
+&nbsp;        try {
+<b class="nc">&nbsp;            List&lt;LostAndFound&gt; posts = lostAndFoundService.getAllLostAndFound();</b>
+<b class="nc">&nbsp;            List&lt;LostAndFoundDTO&gt; dtos = posts.stream()</b>
+<b class="nc">&nbsp;                    .map(LostAndFoundDTO::new)</b>
+<b class="nc">&nbsp;                    .collect(Collectors.toList());</b>
+<b class="nc">&nbsp;            return ResponseEntity.ok(dtos);</b>
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(500).body(Map.of(&quot;error&quot;, &quot;An error occurred: &quot; + e.getMessage()));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get lost and found post by ID
+&nbsp;     * GET /lostandfound/{id}
+&nbsp;     */
+&nbsp;    @GetMapping(&quot;/{id}&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; getLostAndFoundById(@PathVariable Long id) {
+&nbsp;        try {
+<b class="nc">&nbsp;            Optional&lt;LostAndFound&gt; postOptional = lostAndFoundService.getLostAndFoundById(id);</b>
+<b class="nc">&nbsp;            if (postOptional.isEmpty()) {</b>
+<b class="nc">&nbsp;                return ResponseEntity.status(404).body(Map.of(&quot;error&quot;, &quot;Post not found with id: &quot; + id));</b>
+&nbsp;            }
+<b class="nc">&nbsp;            return ResponseEntity.ok(new LostAndFoundDTO(postOptional.get()));</b>
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(500).body(Map.of(&quot;error&quot;, &quot;An error occurred: &quot; + e.getMessage()));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get posts by user
+&nbsp;     * GET /lostandfound/user/{email}
+&nbsp;     */
+&nbsp;    @GetMapping(&quot;/user/{email}&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; getLostAndFoundByUser(@PathVariable String email) {
+&nbsp;        try {
+<b class="nc">&nbsp;            Optional&lt;User&gt; userOptional = userRepository.findByEmail(email);</b>
+<b class="nc">&nbsp;            if (userOptional.isEmpty()) {</b>
+<b class="nc">&nbsp;                return ResponseEntity.status(404).body(Map.of(&quot;error&quot;, &quot;User not found with email: &quot; + email));</b>
+&nbsp;            }
+<b class="nc">&nbsp;            List&lt;LostAndFound&gt; posts = lostAndFoundService.getLostAndFoundByUser(userOptional.get());</b>
+<b class="nc">&nbsp;            List&lt;LostAndFoundDTO&gt; dtos = posts.stream()</b>
+<b class="nc">&nbsp;                    .map(LostAndFoundDTO::new)</b>
+<b class="nc">&nbsp;                    .collect(Collectors.toList());</b>
+<b class="nc">&nbsp;            return ResponseEntity.ok(dtos);</b>
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(500).body(Map.of(&quot;error&quot;, &quot;An error occurred: &quot; + e.getMessage()));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get posts by status (LOST or FOUND)
+&nbsp;     * GET /lostandfound/status/{status}
+&nbsp;     */
+&nbsp;    @GetMapping(&quot;/status/{status}&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; getLostAndFoundByStatus(@PathVariable String status) {
+&nbsp;        try {
+<b class="nc">&nbsp;            if (!status.equalsIgnoreCase(&quot;LOST&quot;) &amp;&amp; !status.equalsIgnoreCase(&quot;FOUND&quot;)) {</b>
+<b class="nc">&nbsp;                return ResponseEntity.badRequest().body(Map.of(&quot;error&quot;, &quot;Status must be either LOST or FOUND&quot;));</b>
+&nbsp;            }
+<b class="nc">&nbsp;            List&lt;LostAndFound&gt; posts = lostAndFoundService.getLostAndFoundByStatus(status.toUpperCase());</b>
+<b class="nc">&nbsp;            List&lt;LostAndFoundDTO&gt; dtos = posts.stream()</b>
+<b class="nc">&nbsp;                    .map(LostAndFoundDTO::new)</b>
+<b class="nc">&nbsp;                    .collect(Collectors.toList());</b>
+<b class="nc">&nbsp;            return ResponseEntity.ok(dtos);</b>
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(500).body(Map.of(&quot;error&quot;, &quot;An error occurred: &quot; + e.getMessage()));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get unresolved posts
+&nbsp;     * GET /lostandfound/unresolved/all
+&nbsp;     */
+&nbsp;    @GetMapping(&quot;/unresolved/all&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; getUnresolvedLostAndFound() {
+&nbsp;        try {
+<b class="nc">&nbsp;            List&lt;LostAndFound&gt; posts = lostAndFoundService.getUnresolvedLostAndFound();</b>
+<b class="nc">&nbsp;            List&lt;LostAndFoundDTO&gt; dtos = posts.stream()</b>
+<b class="nc">&nbsp;                    .map(LostAndFoundDTO::new)</b>
+<b class="nc">&nbsp;                    .collect(Collectors.toList());</b>
+<b class="nc">&nbsp;            return ResponseEntity.ok(dtos);</b>
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(500).body(Map.of(&quot;error&quot;, &quot;An error occurred: &quot; + e.getMessage()));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get unresolved posts by status
+&nbsp;     * GET /lostandfound/unresolved/{status}
+&nbsp;     */
+&nbsp;    @GetMapping(&quot;/unresolved/{status}&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; getUnresolvedByStatus(@PathVariable String status) {
+&nbsp;        try {
+<b class="nc">&nbsp;            if (!status.equalsIgnoreCase(&quot;LOST&quot;) &amp;&amp; !status.equalsIgnoreCase(&quot;FOUND&quot;)) {</b>
+<b class="nc">&nbsp;                return ResponseEntity.badRequest().body(Map.of(&quot;error&quot;, &quot;Status must be either LOST or FOUND&quot;));</b>
+&nbsp;            }
+<b class="nc">&nbsp;            List&lt;LostAndFound&gt; posts = lostAndFoundService.getUnresolvedByStatus(status.toUpperCase());</b>
+<b class="nc">&nbsp;            List&lt;LostAndFoundDTO&gt; dtos = posts.stream()</b>
+<b class="nc">&nbsp;                    .map(LostAndFoundDTO::new)</b>
+<b class="nc">&nbsp;                    .collect(Collectors.toList());</b>
+<b class="nc">&nbsp;            return ResponseEntity.ok(dtos);</b>
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(500).body(Map.of(&quot;error&quot;, &quot;An error occurred: &quot; + e.getMessage()));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get all available categories
+&nbsp;     * GET /lostandfound/categories
+&nbsp;     */
+&nbsp;    @GetMapping(&quot;/categories&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; getAllCategories() {
+&nbsp;        try {
+<b class="nc">&nbsp;            List&lt;String&gt; categories = lostAndFoundService.getAllCategories();</b>
+<b class="nc">&nbsp;            return ResponseEntity.ok(categories);</b>
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(500).body(Map.of(&quot;error&quot;, &quot;An error occurred: &quot; + e.getMessage()));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get all posts by category
+&nbsp;     * GET /lostandfound/category/{category}
+&nbsp;     */
+&nbsp;    @GetMapping(&quot;/category/{category}&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; getByCategory(@PathVariable String category) {
+&nbsp;        try {
+<b class="nc">&nbsp;            List&lt;LostAndFound&gt; posts = lostAndFoundService.getLostAndFoundByCategory(category);</b>
+<b class="nc">&nbsp;            List&lt;LostAndFoundDTO&gt; dtos = posts.stream()</b>
+<b class="nc">&nbsp;                    .map(LostAndFoundDTO::new)</b>
+<b class="nc">&nbsp;                    .collect(Collectors.toList());</b>
+<b class="nc">&nbsp;            return ResponseEntity.ok(dtos);</b>
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(500).body(Map.of(&quot;error&quot;, &quot;An error occurred: &quot; + e.getMessage()));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get posts by category and status
+&nbsp;     * GET /lostandfound/category/{category}/status/{status}
+&nbsp;     */
+&nbsp;    @GetMapping(&quot;/category/{category}/status/{status}&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; getByCategoryAndStatus(@PathVariable String category, @PathVariable String status) {
+&nbsp;        try {
+<b class="nc">&nbsp;            if (!status.equalsIgnoreCase(&quot;LOST&quot;) &amp;&amp; !status.equalsIgnoreCase(&quot;FOUND&quot;)) {</b>
+<b class="nc">&nbsp;                return ResponseEntity.badRequest().body(Map.of(&quot;error&quot;, &quot;Status must be either LOST or FOUND&quot;));</b>
+&nbsp;            }
+<b class="nc">&nbsp;            List&lt;LostAndFound&gt; posts = lostAndFoundService.getLostAndFoundByCategoryAndStatus(category, status.toUpperCase());</b>
+<b class="nc">&nbsp;            List&lt;LostAndFoundDTO&gt; dtos = posts.stream()</b>
+<b class="nc">&nbsp;                    .map(LostAndFoundDTO::new)</b>
+<b class="nc">&nbsp;                    .collect(Collectors.toList());</b>
+<b class="nc">&nbsp;            return ResponseEntity.ok(dtos);</b>
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(500).body(Map.of(&quot;error&quot;, &quot;An error occurred: &quot; + e.getMessage()));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get unresolved posts by category
+&nbsp;     * GET /lostandfound/category/{category}/unresolved
+&nbsp;     */
+&nbsp;    @GetMapping(&quot;/category/{category}/unresolved&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; getUnresolvedByCategory(@PathVariable String category) {
+&nbsp;        try {
+<b class="nc">&nbsp;            List&lt;LostAndFound&gt; posts = lostAndFoundService.getUnresolvedByCategory(category);</b>
+<b class="nc">&nbsp;            List&lt;LostAndFoundDTO&gt; dtos = posts.stream()</b>
+<b class="nc">&nbsp;                    .map(LostAndFoundDTO::new)</b>
+<b class="nc">&nbsp;                    .collect(Collectors.toList());</b>
+<b class="nc">&nbsp;            return ResponseEntity.ok(dtos);</b>
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(500).body(Map.of(&quot;error&quot;, &quot;An error occurred: &quot; + e.getMessage()));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get unresolved posts by category and status
+&nbsp;     * GET /lostandfound/category/{category}/unresolved/{status}
+&nbsp;     */
+&nbsp;    @GetMapping(&quot;/category/{category}/unresolved/{status}&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; getUnresolvedByCategoryAndStatus(@PathVariable String category, @PathVariable String status) {
+&nbsp;        try {
+<b class="nc">&nbsp;            if (!status.equalsIgnoreCase(&quot;LOST&quot;) &amp;&amp; !status.equalsIgnoreCase(&quot;FOUND&quot;)) {</b>
+<b class="nc">&nbsp;                return ResponseEntity.badRequest().body(Map.of(&quot;error&quot;, &quot;Status must be either LOST or FOUND&quot;));</b>
+&nbsp;            }
+<b class="nc">&nbsp;            List&lt;LostAndFound&gt; posts = lostAndFoundService.getUnresolvedByCategoryAndStatus(category, status.toUpperCase());</b>
+<b class="nc">&nbsp;            List&lt;LostAndFoundDTO&gt; dtos = posts.stream()</b>
+<b class="nc">&nbsp;                    .map(LostAndFoundDTO::new)</b>
+<b class="nc">&nbsp;                    .collect(Collectors.toList());</b>
+<b class="nc">&nbsp;            return ResponseEntity.ok(dtos);</b>
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(500).body(Map.of(&quot;error&quot;, &quot;An error occurred: &quot; + e.getMessage()));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Update a lost and found post
+&nbsp;     * PUT /lostandfound/{id}
+&nbsp;     */
+&nbsp;    @PutMapping(&quot;/{id}&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; updateLostAndFound(
+&nbsp;            @PathVariable Long id,
+&nbsp;            @RequestParam(required = false) String title,
+&nbsp;            @RequestParam(required = false) String description,
+&nbsp;            @RequestParam(required = false) String category,
+&nbsp;            @RequestParam(required = false) String location,
+&nbsp;            @RequestParam(required = false) MultipartFile image) {
+&nbsp;        try {
+<b class="nc">&nbsp;            Optional&lt;LostAndFound&gt; postOptional = lostAndFoundService.getLostAndFoundById(id);</b>
+<b class="nc">&nbsp;            if (postOptional.isEmpty()) {</b>
+<b class="nc">&nbsp;                return ResponseEntity.status(404).body(Map.of(&quot;error&quot;, &quot;Post not found with id: &quot; + id));</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            String imageUrl = null;</b>
+<b class="nc">&nbsp;            if (image != null &amp;&amp; !image.isEmpty()) {</b>
+&nbsp;                try {
+<b class="nc">&nbsp;                    imageUrl = lostAndFoundService.uploadImage(image);</b>
+&nbsp;                } catch (IllegalArgumentException e) {
+<b class="nc">&nbsp;                    return ResponseEntity.badRequest().body(Map.of(&quot;error&quot;, e.getMessage()));</b>
+&nbsp;                } catch (IOException e) {
+<b class="nc">&nbsp;                    return ResponseEntity.status(500).body(Map.of(&quot;error&quot;, &quot;Failed to upload image: &quot; + e.getMessage()));</b>
+&nbsp;                }
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            LostAndFound updatedPost = lostAndFoundService.updateLostAndFound(id, title, description, category, location, imageUrl);</b>
+<b class="nc">&nbsp;            return ResponseEntity.ok(new LostAndFoundDTO(updatedPost));</b>
+&nbsp;
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(500).body(Map.of(&quot;error&quot;, &quot;An error occurred: &quot; + e.getMessage()));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Mark a post as resolved
+&nbsp;     * PUT /lostandfound/{id}/resolve
+&nbsp;     */
+&nbsp;    @PutMapping(&quot;/{id}/resolve&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; resolveLostAndFound(
+&nbsp;            @PathVariable Long id,
+&nbsp;            @RequestBody(required = false) Map&lt;String, String&gt; body) {
+&nbsp;        try {
+<b class="nc">&nbsp;            Optional&lt;LostAndFound&gt; postOptional = lostAndFoundService.getLostAndFoundById(id);</b>
+<b class="nc">&nbsp;            if (postOptional.isEmpty()) {</b>
+<b class="nc">&nbsp;                return ResponseEntity.status(404).body(Map.of(&quot;error&quot;, &quot;Post not found with id: &quot; + id));</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            String resolvedNotes = body != null ? body.get(&quot;resolvedNotes&quot;) : null;</b>
+<b class="nc">&nbsp;            LostAndFound resolvedPost = lostAndFoundService.resolveLostAndFound(id, resolvedNotes);</b>
+<b class="nc">&nbsp;            return ResponseEntity.ok(new LostAndFoundDTO(resolvedPost));</b>
+&nbsp;
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(500).body(Map.of(&quot;error&quot;, &quot;An error occurred: &quot; + e.getMessage()));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Delete a lost and found post
+&nbsp;     * DELETE /lostandfound/{id}
+&nbsp;     */
+&nbsp;    @DeleteMapping(&quot;/{id}&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; deleteLostAndFound(@PathVariable Long id) {
+&nbsp;        try {
+<b class="nc">&nbsp;            Optional&lt;LostAndFound&gt; postOptional = lostAndFoundService.getLostAndFoundById(id);</b>
+<b class="nc">&nbsp;            if (postOptional.isEmpty()) {</b>
+<b class="nc">&nbsp;                return ResponseEntity.status(404).body(Map.of(&quot;error&quot;, &quot;Post not found with id: &quot; + id));</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            lostAndFoundService.deleteLostAndFound(id);</b>
+<b class="nc">&nbsp;            return ResponseEntity.ok(Map.of(&quot;message&quot;, &quot;Post deleted successfully&quot;));</b>
+&nbsp;
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(500).body(Map.of(&quot;error&quot;, &quot;An error occurred: &quot; + e.getMessage()));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Serve uploaded images
+&nbsp;     * GET /lostandfound/images/{filename}
+&nbsp;     */
+&nbsp;    @GetMapping(&quot;/images/{filename}&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; getImage(@PathVariable String filename) {
+&nbsp;        try {
+<b class="nc">&nbsp;            Path filePath = Paths.get(&quot;uploads/lostandfound/&quot; + filename);</b>
+<b class="nc">&nbsp;            if (!Files.exists(filePath)) {</b>
+<b class="nc">&nbsp;                return ResponseEntity.status(404).body(Map.of(&quot;error&quot;, &quot;Image not found&quot;));</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            byte[] imageBytes = Files.readAllBytes(filePath);</b>
+<b class="nc">&nbsp;            String contentType = Files.probeContentType(filePath);</b>
+<b class="nc">&nbsp;            if (contentType == null) {</b>
+<b class="nc">&nbsp;                contentType = &quot;application/octet-stream&quot;;</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            return ResponseEntity.ok()</b>
+<b class="nc">&nbsp;                    .contentType(MediaType.parseMediaType(contentType))</b>
+<b class="nc">&nbsp;                    .body(imageBytes);</b>
+&nbsp;
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(500).body(Map.of(&quot;error&quot;, &quot;An error occurred: &quot; + e.getMessage()));</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-04 20:15</div>
+</div>
+</body>
+</html>

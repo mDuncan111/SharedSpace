@@ -1,0 +1,368 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > PackageController</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">coms309.sharedspace.controller</a>
+</div>
+
+<h1>Coverage Summary for Class: PackageController (coms309.sharedspace.controller)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">PackageController</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    11.1%
+  </span>
+  <span class="absValue">
+    (1/9)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/32)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    1.1%
+  </span>
+  <span class="absValue">
+    (1/94)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package coms309.sharedspace.controller;
+&nbsp;
+&nbsp;import coms309.sharedspace.dto.CreatePackageRequest;
+&nbsp;import coms309.sharedspace.dto.PackageDTO;
+&nbsp;import coms309.sharedspace.model.Package;
+&nbsp;import coms309.sharedspace.model.User;
+&nbsp;import coms309.sharedspace.model.Apartment;
+&nbsp;import coms309.sharedspace.repository.UserRepository;
+&nbsp;import coms309.sharedspace.service.PackageService;
+&nbsp;import org.springframework.beans.factory.annotation.Autowired;
+&nbsp;import org.springframework.http.HttpStatus;
+&nbsp;import org.springframework.http.ResponseEntity;
+&nbsp;import org.springframework.web.bind.annotation.*;
+&nbsp;import java.util.List;
+&nbsp;
+&nbsp;@RestController
+&nbsp;@RequestMapping(&quot;/api/packages&quot;)
+&nbsp;@CrossOrigin(origins = &quot;*&quot;, maxAge = 3600)
+<b class="fc">&nbsp;public class PackageController {</b>
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private PackageService packageService;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private UserRepository userRepository;
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Create a new package
+&nbsp;     * POST /api/packages
+&nbsp;     */
+&nbsp;    @PostMapping
+&nbsp;    public ResponseEntity&lt;?&gt; createPackage(
+&nbsp;            @RequestParam String userEmail,
+&nbsp;            @RequestBody CreatePackageRequest request) {
+&nbsp;        try {
+<b class="nc">&nbsp;            User user = userRepository.findByEmail(userEmail)</b>
+<b class="nc">&nbsp;                    .orElseThrow(() -&gt; new RuntimeException(&quot;User not found&quot;));</b>
+&nbsp;
+<b class="nc">&nbsp;            Apartment apartment = user.getApartment();</b>
+<b class="nc">&nbsp;            if (apartment == null) {</b>
+<b class="nc">&nbsp;                return ResponseEntity.badRequest()</b>
+<b class="nc">&nbsp;                        .body(&quot;User must be part of an apartment to add packages&quot;);</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            if (request.getCarrierName() == null || request.getCarrierName().trim().isEmpty()) {</b>
+<b class="nc">&nbsp;                return ResponseEntity.badRequest().body(&quot;Carrier name is required&quot;);</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            if (request.getTrackingNumber() == null || request.getTrackingNumber().trim().isEmpty()) {</b>
+<b class="nc">&nbsp;                return ResponseEntity.badRequest().body(&quot;Tracking number is required&quot;);</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            if (request.getRecipientName() == null || request.getRecipientName().trim().isEmpty()) {</b>
+<b class="nc">&nbsp;                return ResponseEntity.badRequest().body(&quot;Recipient name is required&quot;);</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            Package pkg = packageService.createPackage(</b>
+<b class="nc">&nbsp;                    request.getCarrierName(),</b>
+<b class="nc">&nbsp;                    request.getTrackingNumber(),</b>
+<b class="nc">&nbsp;                    request.getRecipientName(),</b>
+<b class="nc">&nbsp;                    request.getDescription(),</b>
+&nbsp;                    apartment,
+&nbsp;                    user
+&nbsp;            );
+&nbsp;
+<b class="nc">&nbsp;            return ResponseEntity.ok(packageService.convertToDTO(pkg));</b>
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)</b>
+<b class="nc">&nbsp;                    .body(&quot;Error creating package: &quot; + e.getMessage());</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get all pending packages for a user&#39;s apartment
+&nbsp;     * GET /api/packages/pending
+&nbsp;     */
+&nbsp;    @GetMapping(&quot;/pending&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; getPendingPackages(@RequestParam String userEmail) {
+&nbsp;        try {
+<b class="nc">&nbsp;            User user = userRepository.findByEmail(userEmail)</b>
+<b class="nc">&nbsp;                    .orElseThrow(() -&gt; new RuntimeException(&quot;User not found&quot;));</b>
+&nbsp;
+<b class="nc">&nbsp;            Apartment apartment = user.getApartment();</b>
+<b class="nc">&nbsp;            if (apartment == null) {</b>
+<b class="nc">&nbsp;                return ResponseEntity.badRequest()</b>
+<b class="nc">&nbsp;                        .body(&quot;User must be part of an apartment&quot;);</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            List&lt;Package&gt; packages = packageService.getPendingPackagesByApartment(apartment);</b>
+<b class="nc">&nbsp;            List&lt;PackageDTO&gt; dtos = packageService.convertToDTOList(packages);</b>
+&nbsp;
+<b class="nc">&nbsp;            return ResponseEntity.ok(dtos);</b>
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)</b>
+<b class="nc">&nbsp;                    .body(&quot;Error fetching packages: &quot; + e.getMessage());</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get all packages for user&#39;s apartment
+&nbsp;     * GET /api/packages
+&nbsp;     */
+&nbsp;    @GetMapping
+&nbsp;    public ResponseEntity&lt;?&gt; getAllPackages(@RequestParam String userEmail) {
+&nbsp;        try {
+<b class="nc">&nbsp;            User user = userRepository.findByEmail(userEmail)</b>
+<b class="nc">&nbsp;                    .orElseThrow(() -&gt; new RuntimeException(&quot;User not found&quot;));</b>
+&nbsp;
+<b class="nc">&nbsp;            Apartment apartment = user.getApartment();</b>
+<b class="nc">&nbsp;            if (apartment == null) {</b>
+<b class="nc">&nbsp;                return ResponseEntity.badRequest()</b>
+<b class="nc">&nbsp;                        .body(&quot;User must be part of an apartment&quot;);</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            List&lt;Package&gt; packages = packageService.getAllPackagesByApartment(apartment);</b>
+<b class="nc">&nbsp;            List&lt;PackageDTO&gt; dtos = packageService.convertToDTOList(packages);</b>
+&nbsp;
+<b class="nc">&nbsp;            return ResponseEntity.ok(dtos);</b>
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)</b>
+<b class="nc">&nbsp;                    .body(&quot;Error fetching packages: &quot; + e.getMessage());</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get picked up packages for user&#39;s apartment
+&nbsp;     * GET /api/packages/picked-up
+&nbsp;     */
+&nbsp;    @GetMapping(&quot;/picked-up&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; getPickedUpPackages(@RequestParam String userEmail) {
+&nbsp;        try {
+<b class="nc">&nbsp;            User user = userRepository.findByEmail(userEmail)</b>
+<b class="nc">&nbsp;                    .orElseThrow(() -&gt; new RuntimeException(&quot;User not found&quot;));</b>
+&nbsp;
+<b class="nc">&nbsp;            Apartment apartment = user.getApartment();</b>
+<b class="nc">&nbsp;            if (apartment == null) {</b>
+<b class="nc">&nbsp;                return ResponseEntity.badRequest()</b>
+<b class="nc">&nbsp;                        .body(&quot;User must be part of an apartment&quot;);</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            List&lt;Package&gt; packages = packageService.getPickedUpPackagesByApartment(apartment);</b>
+<b class="nc">&nbsp;            List&lt;PackageDTO&gt; dtos = packageService.convertToDTOList(packages);</b>
+&nbsp;
+<b class="nc">&nbsp;            return ResponseEntity.ok(dtos);</b>
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)</b>
+<b class="nc">&nbsp;                    .body(&quot;Error fetching picked up packages: &quot; + e.getMessage());</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Mark package as picked up
+&nbsp;     * PUT /api/packages/{id}/mark-picked-up
+&nbsp;     */
+&nbsp;    @PutMapping(&quot;/{id}/mark-picked-up&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; markPackageAsPickedUp(
+&nbsp;            @RequestParam String userEmail,
+&nbsp;            @PathVariable Long id) {
+&nbsp;        try {
+<b class="nc">&nbsp;            User user = userRepository.findByEmail(userEmail)</b>
+<b class="nc">&nbsp;                    .orElseThrow(() -&gt; new RuntimeException(&quot;User not found&quot;));</b>
+&nbsp;
+<b class="nc">&nbsp;            Package pkg = packageService.getPackageById(id);</b>
+&nbsp;
+<b class="nc">&nbsp;            if (user.getApartment() == null || !pkg.getApartment().getId().equals(user.getApartment().getId())) {</b>
+<b class="nc">&nbsp;                return ResponseEntity.status(HttpStatus.FORBIDDEN)</b>
+<b class="nc">&nbsp;                        .body(&quot;You don&#39;t have access to this package&quot;);</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            Package updatedPkg = packageService.markPackageAsPickedUp(id);</b>
+<b class="nc">&nbsp;            return ResponseEntity.ok(packageService.convertToDTO(updatedPkg));</b>
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)</b>
+<b class="nc">&nbsp;                    .body(&quot;Error updating package: &quot; + e.getMessage());</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Delete picked up package
+&nbsp;     * DELETE /api/packages/{id}
+&nbsp;     */
+&nbsp;    @DeleteMapping(&quot;/{id}&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; deletePickedUpPackage(
+&nbsp;            @RequestParam String userEmail,
+&nbsp;            @PathVariable Long id) {
+&nbsp;        try {
+<b class="nc">&nbsp;            User user = userRepository.findByEmail(userEmail)</b>
+<b class="nc">&nbsp;                    .orElseThrow(() -&gt; new RuntimeException(&quot;User not found&quot;));</b>
+&nbsp;
+<b class="nc">&nbsp;            Package pkg = packageService.getPackageById(id);</b>
+&nbsp;
+<b class="nc">&nbsp;            if (user.getApartment() == null || !pkg.getApartment().getId().equals(user.getApartment().getId())) {</b>
+<b class="nc">&nbsp;                return ResponseEntity.status(HttpStatus.FORBIDDEN)</b>
+<b class="nc">&nbsp;                        .body(&quot;You don&#39;t have access to this package&quot;);</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            packageService.deletePickedUpPackage(id);</b>
+<b class="nc">&nbsp;            return ResponseEntity.ok(&quot;Package deleted successfully&quot;);</b>
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)</b>
+<b class="nc">&nbsp;                    .body(&quot;Error deleting package: &quot; + e.getMessage());</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Delete all picked up packages for apartment
+&nbsp;     * DELETE /api/packages/cleanup
+&nbsp;     */
+&nbsp;    @DeleteMapping(&quot;/cleanup&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; deleteAllPickedUpPackages(@RequestParam String userEmail) {
+&nbsp;        try {
+<b class="nc">&nbsp;            User user = userRepository.findByEmail(userEmail)</b>
+<b class="nc">&nbsp;                    .orElseThrow(() -&gt; new RuntimeException(&quot;User not found&quot;));</b>
+&nbsp;
+<b class="nc">&nbsp;            Apartment apartment = user.getApartment();</b>
+<b class="nc">&nbsp;            if (apartment == null) {</b>
+<b class="nc">&nbsp;                return ResponseEntity.badRequest()</b>
+<b class="nc">&nbsp;                        .body(&quot;User must be part of an apartment&quot;);</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            int deletedCount = packageService.deleteAllPickedUpPackages(apartment);</b>
+<b class="nc">&nbsp;            return ResponseEntity.ok(&quot;Deleted &quot; + deletedCount + &quot; picked up packages&quot;);</b>
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)</b>
+<b class="nc">&nbsp;                    .body(&quot;Error deleting packages: &quot; + e.getMessage());</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get pending packages count for user&#39;s apartment
+&nbsp;     * GET /api/packages/count/pending
+&nbsp;     */
+&nbsp;    @GetMapping(&quot;/count/pending&quot;)
+&nbsp;    public ResponseEntity&lt;?&gt; getPendingPackagesCount(@RequestParam String userEmail) {
+&nbsp;        try {
+<b class="nc">&nbsp;            User user = userRepository.findByEmail(userEmail)</b>
+<b class="nc">&nbsp;                    .orElseThrow(() -&gt; new RuntimeException(&quot;User not found&quot;));</b>
+&nbsp;
+<b class="nc">&nbsp;            Apartment apartment = user.getApartment();</b>
+<b class="nc">&nbsp;            if (apartment == null) {</b>
+<b class="nc">&nbsp;                return ResponseEntity.badRequest()</b>
+<b class="nc">&nbsp;                        .body(&quot;User must be part of an apartment&quot;);</b>
+&nbsp;            }
+&nbsp;
+<b class="nc">&nbsp;            long count = packageService.getPendingPackagesCount(apartment);</b>
+<b class="nc">&nbsp;            return ResponseEntity.ok(&quot;{\&quot;pendingCount\&quot;: &quot; + count + &quot;}&quot;);</b>
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)</b>
+<b class="nc">&nbsp;                    .body(&quot;Error fetching count: &quot; + e.getMessage());</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-04 20:15</div>
+</div>
+</body>
+</html>

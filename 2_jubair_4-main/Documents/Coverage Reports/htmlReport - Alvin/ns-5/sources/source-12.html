@@ -1,0 +1,307 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > Recipe</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">coms309.sharedspace.model</a>
+</div>
+
+<h1>Coverage Summary for Class: Recipe (coms309.sharedspace.model)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">Recipe</td>
+<td class="coverageStat">
+  <span class="percent">
+    3.4%
+  </span>
+  <span class="absValue">
+    (1/29)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    8.6%
+  </span>
+  <span class="absValue">
+    (3/35)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">Recipe$HibernateInstantiator</td>
+  </tr>
+  <tr>
+    <td class="name">Recipe$HibernateProxy</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    3.4%
+  </span>
+  <span class="absValue">
+    (1/29)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    8.6%
+  </span>
+  <span class="absValue">
+    (3/35)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package coms309.sharedspace.model;
+&nbsp;
+&nbsp;import jakarta.persistence.*;
+&nbsp;import java.time.LocalDateTime;
+&nbsp;import java.util.List;
+&nbsp;
+&nbsp;@Entity
+&nbsp;@Table(name = &quot;recipes&quot;)
+&nbsp;public class Recipe {
+&nbsp;
+&nbsp;    @Id
+&nbsp;    @GeneratedValue(strategy = GenerationType.IDENTITY)
+&nbsp;    private Long id;
+&nbsp;
+&nbsp;    @Column(nullable = false)
+&nbsp;    private String title;
+&nbsp;
+&nbsp;    @Column(columnDefinition = &quot;TEXT&quot;)
+&nbsp;    private String description;
+&nbsp;
+&nbsp;    @ElementCollection
+&nbsp;    @CollectionTable(name = &quot;recipe_ingredients&quot;, joinColumns = @JoinColumn(name = &quot;recipe_id&quot;))
+&nbsp;    @Column(name = &quot;ingredient&quot;)
+&nbsp;    private List&lt;String&gt; ingredients;
+&nbsp;
+&nbsp;    @ElementCollection
+&nbsp;    @CollectionTable(name = &quot;recipe_instructions&quot;, joinColumns = @JoinColumn(name = &quot;recipe_id&quot;))
+&nbsp;    @Column(name = &quot;instruction&quot;, columnDefinition = &quot;TEXT&quot;)
+&nbsp;    @OrderColumn(name = &quot;step_order&quot;)
+&nbsp;    private List&lt;String&gt; instructions;
+&nbsp;
+&nbsp;    @Column
+&nbsp;    private Integer prepTimeMinutes;
+&nbsp;
+&nbsp;    @Column
+&nbsp;    private Integer cookTimeMinutes;
+&nbsp;
+&nbsp;    @Column
+&nbsp;    private Integer servings;
+&nbsp;
+&nbsp;    @Column
+&nbsp;    private String difficulty; // Easy, Medium, Hard
+&nbsp;
+&nbsp;    @ManyToOne
+&nbsp;    @JoinColumn(name = &quot;apartment_id&quot;)
+&nbsp;    private Apartment apartment;
+&nbsp;
+&nbsp;    @ManyToOne
+&nbsp;    @JoinColumn(name = &quot;generated_by&quot;, referencedColumnName = &quot;email&quot;)
+&nbsp;    private User generatedBy;
+&nbsp;
+&nbsp;    @Column(nullable = false)
+&nbsp;    private LocalDateTime createdDate;
+&nbsp;
+<b class="fc">&nbsp;    @Column</b>
+&nbsp;    private boolean favorite = false;
+&nbsp;
+&nbsp;    // Constructors
+<b class="fc">&nbsp;    public Recipe() {</b>
+<b class="fc">&nbsp;        this.createdDate = LocalDateTime.now();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public Recipe(String title, String description, List&lt;String&gt; ingredients, List&lt;String&gt; instructions) {
+<b class="nc">&nbsp;        this();</b>
+<b class="nc">&nbsp;        this.title = title;</b>
+<b class="nc">&nbsp;        this.description = description;</b>
+<b class="nc">&nbsp;        this.ingredients = ingredients;</b>
+<b class="nc">&nbsp;        this.instructions = instructions;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // Getters and Setters
+&nbsp;    public Long getId() {
+<b class="nc">&nbsp;        return id;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setId(Long id) {
+<b class="nc">&nbsp;        this.id = id;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public String getTitle() {
+<b class="nc">&nbsp;        return title;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setTitle(String title) {
+<b class="nc">&nbsp;        this.title = title;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public String getDescription() {
+<b class="nc">&nbsp;        return description;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setDescription(String description) {
+<b class="nc">&nbsp;        this.description = description;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public List&lt;String&gt; getIngredients() {
+<b class="nc">&nbsp;        return ingredients;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setIngredients(List&lt;String&gt; ingredients) {
+<b class="nc">&nbsp;        this.ingredients = ingredients;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public List&lt;String&gt; getInstructions() {
+<b class="nc">&nbsp;        return instructions;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setInstructions(List&lt;String&gt; instructions) {
+<b class="nc">&nbsp;        this.instructions = instructions;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public Integer getPrepTimeMinutes() {
+<b class="nc">&nbsp;        return prepTimeMinutes;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setPrepTimeMinutes(Integer prepTimeMinutes) {
+<b class="nc">&nbsp;        this.prepTimeMinutes = prepTimeMinutes;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public Integer getCookTimeMinutes() {
+<b class="nc">&nbsp;        return cookTimeMinutes;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setCookTimeMinutes(Integer cookTimeMinutes) {
+<b class="nc">&nbsp;        this.cookTimeMinutes = cookTimeMinutes;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public Integer getServings() {
+<b class="nc">&nbsp;        return servings;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setServings(Integer servings) {
+<b class="nc">&nbsp;        this.servings = servings;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public String getDifficulty() {
+<b class="nc">&nbsp;        return difficulty;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setDifficulty(String difficulty) {
+<b class="nc">&nbsp;        this.difficulty = difficulty;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public Apartment getApartment() {
+<b class="nc">&nbsp;        return apartment;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setApartment(Apartment apartment) {
+<b class="nc">&nbsp;        this.apartment = apartment;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public User getGeneratedBy() {
+<b class="nc">&nbsp;        return generatedBy;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setGeneratedBy(User generatedBy) {
+<b class="nc">&nbsp;        this.generatedBy = generatedBy;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public LocalDateTime getCreatedDate() {
+<b class="nc">&nbsp;        return createdDate;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setCreatedDate(LocalDateTime createdDate) {
+<b class="nc">&nbsp;        this.createdDate = createdDate;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public boolean isFavorite() {
+<b class="nc">&nbsp;        return favorite;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setFavorite(boolean favorite) {
+<b class="nc">&nbsp;        this.favorite = favorite;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Override
+&nbsp;    public String toString() {
+<b class="nc">&nbsp;        return &quot;Recipe{&quot; +</b>
+&nbsp;                &quot;id=&quot; + id +
+&nbsp;                &quot;, title=&#39;&quot; + title + &#39;\&#39;&#39; +
+&nbsp;                &quot;, description=&#39;&quot; + description + &#39;\&#39;&#39; +
+&nbsp;                &quot;, prepTimeMinutes=&quot; + prepTimeMinutes +
+&nbsp;                &quot;, cookTimeMinutes=&quot; + cookTimeMinutes +
+&nbsp;                &quot;, servings=&quot; + servings +
+&nbsp;                &quot;, difficulty=&#39;&quot; + difficulty + &#39;\&#39;&#39; +
+&nbsp;                &quot;, favorite=&quot; + favorite +
+&nbsp;                &quot;, createdDate=&quot; + createdDate +
+&nbsp;                &#39;}&#39;;
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-04 20:15</div>
+</div>
+</body>
+</html>

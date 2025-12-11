@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#FF000000"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <!-- Header Section -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="16dp">
+
+            <Button
+                android:id="@+id/btnBackRoommates"
+                android:layout_width="60dp"
+                android:layout_height="50dp"
+                android:text="&lt;"
+                android:textSize="30sp"
+                android:backgroundTint="@color/black"
+                android:layout_marginBottom="10dp"
+                android:layout_marginLeft="-10dp"/>
+
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Manage Roommates"
+                android:textSize="24sp"
+                android:textColor="#A0A0A0"
+                android:layout_marginStart="8dp" />
+
+        </LinearLayout>
+
+        <!-- Room Number Title -->
+        <TextView
+            android:id="@+id/tvRoomNumber"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Room 6233"
+            android:textSize="32sp"
+            android:textColor="#00BCD4"
+            android:textStyle="bold"
+            android:layout_marginBottom="24dp" />
+
+        <!-- Main Container with Border -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:background="@drawable/border_rounded"
+            android:padding="24dp">
+
+            <!-- Instruction Text -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Tap to Edit a Roommate"
+                android:textSize="14sp"
+                android:textColor="#A0A0A0"
+                android:gravity="center"
+                android:layout_marginBottom="24dp" />
+
+            <!-- Roommates Container (will be populated dynamically) -->
+            <LinearLayout
+                android:id="@+id/roommatesContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginBottom="24dp" />
+
+            <!-- Spacer to push Add Roommate button to bottom -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <!-- Divider Line -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="#404040"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="16dp" />
+
+            <!-- Add Roommate Button -->
+            <Button
+                android:id="@+id/btnAddRoommate"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="+ Add Roommate"
+                android:textSize="16sp"
+                android:textColor="#A0A0A0"
+                android:background="@android:color/transparent"
+                android:gravity="center"
+                android:paddingTop="12dp"
+                android:paddingBottom="12dp" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+</ScrollView>
+

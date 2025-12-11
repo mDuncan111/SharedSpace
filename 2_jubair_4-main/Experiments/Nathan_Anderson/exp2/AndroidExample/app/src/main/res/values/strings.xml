@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">AndroidExample</string>
+    <string name="guessing_game">Guessing Game</string>
+    <string name="to_the_counter_activity">To the Counter Activity</string>
+</resources>

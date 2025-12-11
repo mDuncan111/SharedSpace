@@ -1,0 +1,496 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > NotificationService</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">coms309.sharedspace.service</a>
+</div>
+
+<h1>Coverage Summary for Class: NotificationService (coms309.sharedspace.service)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">NotificationService</td>
+<td class="coverageStat">
+  <span class="percent">
+    23.1%
+  </span>
+  <span class="absValue">
+    (3/13)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    15.5%
+  </span>
+  <span class="absValue">
+    (17/110)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    14.5%
+  </span>
+  <span class="absValue">
+    (16/110)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">NotificationService$$SpringCGLIB$$0</td>
+  </tr>
+  <tr>
+    <td class="name">NotificationService$1</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    21.4%
+  </span>
+  <span class="absValue">
+    (3/14)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    15.5%
+  </span>
+  <span class="absValue">
+    (17/110)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    14.4%
+  </span>
+  <span class="absValue">
+    (16/111)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package coms309.sharedspace.service;
+&nbsp;
+&nbsp;import coms309.sharedspace.model.Apartment;
+&nbsp;import coms309.sharedspace.model.Notification;
+&nbsp;import coms309.sharedspace.model.User;
+&nbsp;import coms309.sharedspace.repository.NotificationRepository;
+&nbsp;import coms309.sharedspace.websocket.NotificationWebSocketServer;
+&nbsp;import org.springframework.beans.factory.annotation.Autowired;
+&nbsp;import org.springframework.stereotype.Service;
+&nbsp;import org.springframework.transaction.annotation.Transactional;
+&nbsp;
+&nbsp;import java.util.ArrayList;
+&nbsp;import java.util.List;
+&nbsp;import java.util.Set;
+&nbsp;
+&nbsp;@Service
+<b class="fc">&nbsp;public class NotificationService {</b>
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private NotificationRepository notificationRepository;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private EmailService emailService;
+&nbsp;
+&nbsp;    @Transactional
+&nbsp;    public void sendNotificationToRoommates(Apartment apartment, User sender, String message, Notification.NotificationType type) {
+<b class="pc">&nbsp;        if (apartment == null || sender == null) {</b>
+<b class="nc">&nbsp;            System.err.println(&quot;Error: Cannot send notification with null apartment or sender&quot;);</b>
+&nbsp;            return;
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        List&lt;User&gt; roommates = apartment.getRoommates();</b>
+<b class="pc">&nbsp;        if (roommates == null || roommates.isEmpty()) {</b>
+<b class="nc">&nbsp;            System.err.println(&quot;Warning: No roommates found for apartment to notify&quot;);</b>
+&nbsp;            return;
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        for (User roommate : roommates) {</b>
+<b class="pc">&nbsp;            if (roommate == null) {</b>
+<b class="nc">&nbsp;                System.err.println(&quot;Warning: Null roommate encountered, skipping&quot;);</b>
+&nbsp;                continue;
+&nbsp;            }
+&nbsp;
+&nbsp;            try {
+<b class="pc">&nbsp;                if (!roommate.getEmail().equals(sender.getEmail()) &amp;&amp; shouldSendNotification(roommate, type)) {</b>
+&nbsp;                    // Save notification to database
+<b class="nc">&nbsp;                    Notification notification = new Notification(message, type, roommate, apartment);</b>
+<b class="nc">&nbsp;                    notificationRepository.save(notification);</b>
+&nbsp;
+&nbsp;                    // Send via WebSocket
+<b class="nc">&nbsp;                    String jsonMessage = String.format(&quot;{\&quot;type\&quot;:\&quot;%s\&quot;,\&quot;message\&quot;:\&quot;%s\&quot;,\&quot;id\&quot;:%d}&quot;,</b>
+<b class="nc">&nbsp;                            type.toString().toLowerCase(), message, notification.getId());</b>
+<b class="nc">&nbsp;                    NotificationWebSocketServer.sendNotificationToUser(roommate.getEmail(), jsonMessage);</b>
+&nbsp;
+&nbsp;                    // Send email if user has email notifications enabled
+<b class="nc">&nbsp;                    if (roommate.isEnableEmailNotifications()) {</b>
+<b class="nc">&nbsp;                        sendNotificationEmail(roommate, message, type);</b>
+&nbsp;                    }
+&nbsp;                }
+&nbsp;            } catch (Exception e) {
+<b class="nc">&nbsp;                System.err.println(&quot;Error sending notification to roommate &quot; + roommate.getEmail() + &quot;: &quot; + e.getMessage());</b>
+<b class="nc">&nbsp;                e.printStackTrace();</b>
+&nbsp;                // Continue with other roommates even if one fails
+&nbsp;            }
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    @Transactional
+&nbsp;    public void sendMaintenanceRequestNotification(Apartment apartment, User sender, String message) {
+<b class="pc">&nbsp;        if (apartment == null || sender == null) {</b>
+<b class="nc">&nbsp;            System.err.println(&quot;Error: Cannot send notification with null apartment or sender&quot;);</b>
+&nbsp;            return;
+&nbsp;        }
+&nbsp;
+<b class="fc">&nbsp;        List&lt;User&gt; recipients = new ArrayList&lt;&gt;();</b>
+&nbsp;
+&nbsp;        // Add all roommates except the sender
+<b class="fc">&nbsp;        List&lt;User&gt; roommates = apartment.getRoommates();</b>
+<b class="pc">&nbsp;        if (roommates != null) {</b>
+<b class="fc">&nbsp;            for (User roommate : roommates) {</b>
+<b class="pc">&nbsp;                if (roommate != null &amp;&amp; !roommate.getEmail().equals(sender.getEmail())) {</b>
+<b class="nc">&nbsp;                    recipients.add(roommate);</b>
+&nbsp;                }
+&nbsp;            }
+&nbsp;        }
+&nbsp;
+&nbsp;        // Add the RA if exists and not the sender
+<b class="fc">&nbsp;        User ra = apartment.getResidentAssistant();</b>
+<b class="pc">&nbsp;        if (ra != null &amp;&amp; !ra.getEmail().equals(sender.getEmail())) {</b>
+<b class="nc">&nbsp;            recipients.add(ra);</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Send to each recipient
+<b class="pc">&nbsp;        for (User recipient : recipients) {</b>
+<b class="nc">&nbsp;            if (recipient == null) {</b>
+<b class="nc">&nbsp;                System.err.println(&quot;Warning: Null recipient encountered, skipping&quot;);</b>
+&nbsp;                continue;
+&nbsp;            }
+&nbsp;
+&nbsp;            try {
+<b class="nc">&nbsp;                if (shouldSendNotification(recipient, Notification.NotificationType.MAINTENANCE_REQUEST_CREATED)) {</b>
+<b class="nc">&nbsp;                    Notification notification = new Notification(message, Notification.NotificationType.MAINTENANCE_REQUEST_CREATED, recipient, apartment);</b>
+<b class="nc">&nbsp;                    notificationRepository.save(notification);</b>
+&nbsp;
+<b class="nc">&nbsp;                    String jsonMessage = String.format(&quot;{\&quot;type\&quot;:\&quot;maintenance_request_created\&quot;,\&quot;message\&quot;:\&quot;%s\&quot;,\&quot;id\&quot;:%d}&quot;, message, notification.getId());</b>
+<b class="nc">&nbsp;                    NotificationWebSocketServer.sendNotificationToUser(recipient.getEmail(), jsonMessage);</b>
+&nbsp;
+&nbsp;                    // Send email if user has email notifications enabled
+<b class="nc">&nbsp;                    if (recipient.isEnableEmailNotifications()) {</b>
+<b class="nc">&nbsp;                        sendNotificationEmail(recipient, message, Notification.NotificationType.MAINTENANCE_REQUEST_CREATED);</b>
+&nbsp;                    }
+&nbsp;                }
+&nbsp;            } catch (Exception e) {
+<b class="nc">&nbsp;                System.err.println(&quot;Error sending maintenance notification to user &quot; + recipient.getEmail() + &quot;: &quot; + e.getMessage());</b>
+<b class="nc">&nbsp;                e.printStackTrace();</b>
+&nbsp;                // Continue with other recipients even if one fails
+&nbsp;            }
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    @Transactional
+&nbsp;    public void sendNotificationToAllRoommates(Apartment apartment, String message, Notification.NotificationType type) {
+<b class="nc">&nbsp;        if (apartment == null) {</b>
+<b class="nc">&nbsp;            System.err.println(&quot;Error: Cannot send notification to null apartment&quot;);</b>
+&nbsp;            return;
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        List&lt;User&gt; roommates = apartment.getRoommates();</b>
+<b class="nc">&nbsp;        if (roommates == null || roommates.isEmpty()) {</b>
+<b class="nc">&nbsp;            System.err.println(&quot;Warning: No roommates found for apartment to notify&quot;);</b>
+&nbsp;            return;
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        for (User roommate : roommates) {</b>
+<b class="nc">&nbsp;            if (roommate == null) {</b>
+<b class="nc">&nbsp;                System.err.println(&quot;Warning: Null roommate encountered, skipping&quot;);</b>
+&nbsp;                continue;
+&nbsp;            }
+&nbsp;
+&nbsp;            try {
+<b class="nc">&nbsp;                if (shouldSendNotification(roommate, type)) {</b>
+<b class="nc">&nbsp;                    Notification notification = new Notification(message, type, roommate, apartment);</b>
+<b class="nc">&nbsp;                    notificationRepository.save(notification);</b>
+&nbsp;
+<b class="nc">&nbsp;                    String jsonMessage = String.format(&quot;{\&quot;type\&quot;:\&quot;%s\&quot;,\&quot;message\&quot;:\&quot;%s\&quot;,\&quot;id\&quot;:%d}&quot;,</b>
+<b class="nc">&nbsp;                            type.toString().toLowerCase(), message, notification.getId());</b>
+<b class="nc">&nbsp;                    NotificationWebSocketServer.sendNotificationToUser(roommate.getEmail(), jsonMessage);</b>
+&nbsp;
+&nbsp;                    // Send email if user has email notifications enabled
+<b class="nc">&nbsp;                    if (roommate.isEnableEmailNotifications()) {</b>
+<b class="nc">&nbsp;                        sendNotificationEmail(roommate, message, type);</b>
+&nbsp;                    }
+&nbsp;                }
+&nbsp;            } catch (Exception e) {
+<b class="nc">&nbsp;                System.err.println(&quot;Error sending notification to roommate &quot; + (roommate.getEmail() != null ? roommate.getEmail() : &quot;unknown&quot;) + &quot;: &quot; + e.getMessage());</b>
+<b class="nc">&nbsp;                e.printStackTrace();</b>
+&nbsp;                // Continue with other roommates even if one fails
+&nbsp;            }
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Create and send notification to a specific user
+&nbsp;     * Used for payment notifications and other general notifications
+&nbsp;     */
+&nbsp;    public Notification createNotification(String message, Notification.NotificationType type, User recipient, Apartment apartment) {
+&nbsp;        // Check if user wants this type of notification
+<b class="nc">&nbsp;        if (recipient != null &amp;&amp; !shouldSendNotification(recipient, type)) {</b>
+<b class="nc">&nbsp;            System.out.println(&quot;Notification not sent to &quot; + recipient.getEmail() + &quot; - user has disabled &quot; + type + &quot; notifications&quot;);</b>
+<b class="nc">&nbsp;            return null;</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Save notification to database
+<b class="nc">&nbsp;        Notification notification = new Notification(message, type, recipient, apartment);</b>
+<b class="nc">&nbsp;        Notification savedNotification = notificationRepository.save(notification);</b>
+&nbsp;
+&nbsp;        // Send via WebSocket if user is connected
+<b class="nc">&nbsp;        if (recipient != null &amp;&amp; recipient.getEmail() != null) {</b>
+<b class="nc">&nbsp;            String jsonMessage = String.format(&quot;{\&quot;type\&quot;:\&quot;%s\&quot;,\&quot;message\&quot;:\&quot;%s\&quot;,\&quot;id\&quot;:%d}&quot;,</b>
+<b class="nc">&nbsp;                    type.toString().toLowerCase(), message, savedNotification.getId());</b>
+<b class="nc">&nbsp;            NotificationWebSocketServer.sendNotificationToUser(recipient.getEmail(), jsonMessage);</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Send email if user has email notifications enabled
+<b class="nc">&nbsp;        if (recipient != null &amp;&amp; recipient.isEnableEmailNotifications()) {</b>
+<b class="nc">&nbsp;            sendNotificationEmail(recipient, message, type);</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;        return savedNotification;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Create notification without WebSocket (just database)
+&nbsp;     */
+&nbsp;    public Notification createNotificationNoWebSocket(String message, Notification.NotificationType type, User recipient, Apartment apartment) {
+<b class="nc">&nbsp;        Notification notification = new Notification(message, type, recipient, apartment);</b>
+<b class="nc">&nbsp;        return notificationRepository.save(notification);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Mark notification as read
+&nbsp;     */
+&nbsp;    public void markAsRead(Long notificationId) {
+<b class="nc">&nbsp;        notificationRepository.findById(notificationId).ifPresent(notification -&gt; {</b>
+<b class="nc">&nbsp;            notification.setRead(true);</b>
+<b class="nc">&nbsp;            notificationRepository.save(notification);</b>
+&nbsp;        });
+&nbsp;    }
+&nbsp;
+&nbsp;    private boolean shouldSendNotification(User roommate, Notification.NotificationType type) {
+<b class="nc">&nbsp;        switch (type) {</b>
+&nbsp;            case CHORE_ADDED:
+&nbsp;            case CHORE_REMOVED:
+&nbsp;            case CHORE_UPDATED:
+<b class="nc">&nbsp;                return roommate.isNotifyChores();</b>
+&nbsp;            case GROCERY_ADDED:
+&nbsp;            case GROCERY_REMOVED:
+&nbsp;            case GROCERY_UPDATED:
+<b class="nc">&nbsp;                return roommate.isNotifyGroceries();</b>
+&nbsp;            case MAINTENANCE_REQUEST_CREATED:
+&nbsp;            case MAINTENANCE_REQUEST_STATUS_UPDATED:
+<b class="nc">&nbsp;                return roommate.isNotifyMaintenance();</b>
+&nbsp;            default:
+<b class="nc">&nbsp;                return true; // For any other types, send by default</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Send notification email based on type
+&nbsp;     */
+&nbsp;    private void sendNotificationEmail(User recipient, String message, Notification.NotificationType type) {
+<b class="nc">&nbsp;        if (recipient == null || recipient.getEmail() == null || !emailService.sendEmail(</b>
+<b class="nc">&nbsp;                recipient.getEmail(),</b>
+<b class="nc">&nbsp;                getEmailSubject(type),</b>
+<b class="nc">&nbsp;                getEmailTemplate(type, message))) {</b>
+&nbsp;            // Log email sending failure but don&#39;t block the notification process
+<b class="nc">&nbsp;            System.err.println(&quot;Failed to send email notification to &quot; + recipient.getEmail());</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get email subject based on notification type
+&nbsp;     */
+&nbsp;    private String getEmailSubject(Notification.NotificationType type) {
+<b class="nc">&nbsp;        switch (type) {</b>
+&nbsp;            case CHORE_ADDED:
+<b class="nc">&nbsp;                return &quot;New Chore Added&quot;;</b>
+&nbsp;            case CHORE_REMOVED:
+<b class="nc">&nbsp;                return &quot;Chore Removed&quot;;</b>
+&nbsp;            case CHORE_UPDATED:
+<b class="nc">&nbsp;                return &quot;Chore Updated&quot;;</b>
+&nbsp;            case GROCERY_ADDED:
+<b class="nc">&nbsp;                return &quot;Grocery Item Added&quot;;</b>
+&nbsp;            case GROCERY_REMOVED:
+<b class="nc">&nbsp;                return &quot;Grocery Item Removed&quot;;</b>
+&nbsp;            case GROCERY_UPDATED:
+<b class="nc">&nbsp;                return &quot;Grocery Item Updated&quot;;</b>
+&nbsp;            case MAINTENANCE_REQUEST_CREATED:
+<b class="nc">&nbsp;                return &quot;Maintenance Request Created&quot;;</b>
+&nbsp;            case MAINTENANCE_REQUEST_STATUS_UPDATED:
+<b class="nc">&nbsp;                return &quot;Maintenance Request Status Updated&quot;;</b>
+&nbsp;            case BILL_CREATED:
+<b class="nc">&nbsp;                return &quot;New Bill Created&quot;;</b>
+&nbsp;            case PAYMENT_REQUESTED:
+<b class="nc">&nbsp;                return &quot;Payment Requested&quot;;</b>
+&nbsp;            case PAYMENT_COMPLETED:
+<b class="nc">&nbsp;                return &quot;Payment Completed&quot;;</b>
+&nbsp;            case PAYMENT_FAILED:
+<b class="nc">&nbsp;                return &quot;Payment Failed&quot;;</b>
+&nbsp;            case BILL_SETTLED:
+<b class="nc">&nbsp;                return &quot;Bill Settled&quot;;</b>
+&nbsp;            default:
+<b class="nc">&nbsp;                return &quot;SharedSpace Notification&quot;;</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get email HTML template based on notification type
+&nbsp;     */
+&nbsp;    private String getEmailTemplate(Notification.NotificationType type, String message) {
+<b class="nc">&nbsp;        String category = getCategoryFromType(type);</b>
+<b class="nc">&nbsp;        return &quot;&lt;!DOCTYPE html&gt;&quot; +</b>
+&nbsp;                &quot;&lt;html&gt;&quot; +
+&nbsp;                &quot;&lt;head&gt;&quot; +
+&nbsp;                &quot;&lt;style&gt;&quot; +
+&nbsp;                &quot;body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }&quot; +
+&nbsp;                &quot;.container { max-width: 600px; margin: 0 auto; padding: 20px; background-color: #f9f9f9; }&quot; +
+&nbsp;                &quot;.header { background-color: #4CAF50; color: white; padding: 20px; border-radius: 5px 5px 0 0; text-align: center; }&quot; +
+&nbsp;                &quot;.body { background-color: white; padding: 20px; border-radius: 0 0 5px 5px; }&quot; +
+&nbsp;                &quot;.category { background-color: #e8f5e9; padding: 10px; margin: 15px 0; border-left: 4px solid #4CAF50; }&quot; +
+&nbsp;                &quot;.footer { text-align: center; font-size: 12px; color: #999; margin-top: 20px; }&quot; +
+&nbsp;                &quot;&lt;/style&gt;&quot; +
+&nbsp;                &quot;&lt;/head&gt;&quot; +
+&nbsp;                &quot;&lt;body&gt;&quot; +
+&nbsp;                &quot;&lt;div class=&#39;container&#39;&gt;&quot; +
+&nbsp;                &quot;&lt;div class=&#39;header&#39;&gt;&quot; +
+&nbsp;                &quot;&lt;h2&gt;SharedSpace Notification&lt;/h2&gt;&quot; +
+&nbsp;                &quot;&lt;/div&gt;&quot; +
+&nbsp;                &quot;&lt;div class=&#39;body&#39;&gt;&quot; +
+&nbsp;                &quot;&lt;div class=&#39;category&#39;&gt;&quot; +
+&nbsp;                &quot;&lt;strong&gt;&quot; + category + &quot;&lt;/strong&gt;&quot; +
+&nbsp;                &quot;&lt;/div&gt;&quot; +
+&nbsp;                &quot;&lt;p&gt;&quot; + message + &quot;&lt;/p&gt;&quot; +
+&nbsp;                &quot;&lt;p style=&#39;margin-top: 30px; color: #999; font-size: 12px;&#39;&gt;&quot; +
+&nbsp;                &quot;You received this notification because email notifications are enabled in your SharedSpace settings.&quot; +
+&nbsp;                &quot;&lt;/p&gt;&quot; +
+&nbsp;                &quot;&lt;/div&gt;&quot; +
+&nbsp;                &quot;&lt;div class=&#39;footer&#39;&gt;&quot; +
+&nbsp;                &quot;&lt;p&gt;&amp;copy; 2024 SharedSpace. All rights reserved.&lt;/p&gt;&quot; +
+&nbsp;                &quot;&lt;/div&gt;&quot; +
+&nbsp;                &quot;&lt;/div&gt;&quot; +
+&nbsp;                &quot;&lt;/body&gt;&quot; +
+&nbsp;                &quot;&lt;/html&gt;&quot;;
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get category string from notification type
+&nbsp;     */
+&nbsp;    private String getCategoryFromType(Notification.NotificationType type) {
+<b class="nc">&nbsp;        switch (type) {</b>
+&nbsp;            case CHORE_ADDED:
+&nbsp;            case CHORE_REMOVED:
+&nbsp;            case CHORE_UPDATED:
+<b class="nc">&nbsp;                return &quot;Chore Update&quot;;</b>
+&nbsp;            case GROCERY_ADDED:
+&nbsp;            case GROCERY_REMOVED:
+&nbsp;            case GROCERY_UPDATED:
+<b class="nc">&nbsp;                return &quot;Grocery Update&quot;;</b>
+&nbsp;            case MAINTENANCE_REQUEST_CREATED:
+&nbsp;            case MAINTENANCE_REQUEST_STATUS_UPDATED:
+<b class="nc">&nbsp;                return &quot;Maintenance Request&quot;;</b>
+&nbsp;            case BILL_CREATED:
+&nbsp;            case PAYMENT_REQUESTED:
+&nbsp;            case PAYMENT_COMPLETED:
+&nbsp;            case PAYMENT_FAILED:
+&nbsp;            case BILL_SETTLED:
+<b class="nc">&nbsp;                return &quot;Payment Update&quot;;</b>
+&nbsp;            default:
+<b class="nc">&nbsp;                return &quot;Notification&quot;;</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;}
+&nbsp;
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-04 20:15</div>
+</div>
+</body>
+</html>

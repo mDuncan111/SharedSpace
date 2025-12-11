@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="apartment_label">Apartment: %1$s</string>
+    <string name="priority_label">Priority: %1$s</string>
+</resources>
+

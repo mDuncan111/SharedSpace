@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#121212"
+    android:paddingStart="24dp"
+    android:paddingEnd="24dp">
+
+
+    <!-- Logo -->
+    <ImageView
+        android:id="@+id/main_logo"
+        android:layout_width="120dp"
+        android:layout_height="120dp"
+        android:layout_marginTop="20dp"
+        android:src="@drawable/shapes_logo"
+        android:contentDescription="App logo"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <TextView
+        android:id="@+id/signup_title"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:text="Create Account"
+        android:textColor="#00D0FF"
+        android:textStyle="bold"
+        android:textSize="36sp"
+        android:gravity="center"
+        app:layout_constraintTop_toBottomOf="@id/main_logo"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="12dp" />
+
+    <!-- Email -->
+    <EditText
+        android:id="@+id/signup_username_edt"
+        android:layout_width="0dp"
+        android:layout_height="56dp"
+        android:hint="Enter your Email"
+        android:background="#2D2D2D"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:textColor="#FFFFFF"
+        android:textColorHint="#666666"
+        android:inputType="textEmailAddress"
+        app:layout_constraintTop_toBottomOf="@id/signup_title"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="48dp" />
+
+    <!-- Password -->
+    <EditText
+        android:id="@+id/signup_password_edt"
+        android:layout_width="0dp"
+        android:layout_height="56dp"
+        android:hint="Enter your Password"
+        android:background="#2D2D2D"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:textColor="#FFFFFF"
+        android:textColorHint="#666666"
+        android:inputType="textPassword"
+        app:layout_constraintTop_toBottomOf="@id/signup_username_edt"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="24dp" />
+
+    <!-- Confirm Password -->
+    <EditText
+        android:id="@+id/signup_confirm_edt"
+        android:layout_width="0dp"
+        android:layout_height="56dp"
+        android:hint="Confirm Password"
+        android:background="#2D2D2D"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:textColor="#FFFFFF"
+        android:textColorHint="#666666"
+        android:inputType="textPassword"
+        app:layout_constraintTop_toBottomOf="@id/signup_password_edt"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="24dp" />
+
+    <!-- Next Button -->
+    <Button
+        android:id="@+id/signup_next_btn"
+        android:layout_width="0dp"
+        android:layout_height="56dp"
+        android:text="Next"
+        android:textStyle="bold"
+        android:textColor="#FFFFFF"
+        android:textSize="18sp"
+        android:background="#7B68EE"
+        app:layout_constraintTop_toBottomOf="@id/signup_confirm_edt"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="40dp" />
+
+    <!-- Divider with OR -->
+    <View
+        android:id="@+id/divider_left"
+        android:layout_width="0dp"
+        android:layout_height="1dp"
+        android:background="#444444"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/divider_text"
+        app:layout_constraintTop_toBottomOf="@id/signup_next_btn"
+        android:layout_marginTop="32dp"
+        android:layout_marginEnd="8dp"
+        />
+
+    <TextView
+        android:id="@+id/divider_text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="or"
+        android:textColor="#888888"
+        app:layout_constraintTop_toBottomOf="@id/signup_next_btn"
+        app:layout_constraintStart_toEndOf="@id/divider_left"
+        app:layout_constraintEnd_toStartOf="@id/divider_right"
+        android:layout_marginTop="32dp" />
+
+    <View
+        android:id="@+id/divider_right"
+        android:layout_width="0dp"
+        android:layout_height="1dp"
+        android:background="#444444"
+        app:layout_constraintStart_toEndOf="@id/divider_text"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/signup_next_btn"
+        android:layout_marginTop="32dp"
+        android:layout_marginStart="8dp"
+        />
+
+    <!-- Already have an account -->
+    <TextView
+        android:id="@+id/signup_login_btn"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Already have an account?  Log In"
+        android:textColor="#FFFFFF"
+        android:textSize="16sp"
+        app:layout_constraintTop_toBottomOf="@id/divider_left"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="24dp"
+        android:gravity="center" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

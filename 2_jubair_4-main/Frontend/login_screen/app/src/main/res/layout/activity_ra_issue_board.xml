@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/black"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <!-- Header -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="RA Issue Board"
+        android:textSize="28sp"
+        android:textColor="#00E6FF"
+        android:textStyle="bold"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="8dp"/>
+
+    <!-- On Duty Toggle Section -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="#1A1A1A"
+        android:padding="12dp"
+        android:layout_marginBottom="16dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Duty Status"
+                android:textColor="#FFFFFF"
+                android:textSize="14sp"/>
+
+            <TextView
+                android:id="@+id/tvOnDutyStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="You are OFF DUTY"
+                android:textColor="@android:color/holo_red_light"
+                android:textSize="18sp"
+                android:textStyle="bold"/>
+
+        </LinearLayout>
+
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/switchOnDuty"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="On Duty"
+            android:textColor="#FFFFFF"
+            app:thumbTint="#4CAF50"
+            app:trackTint="#666666"/>
+
+    </LinearLayout>
+
+    <!-- Refresh Button -->
+    <Button
+        android:id="@+id/btnRefreshRAIssues"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Refresh Issues"
+        android:backgroundTint="#2196F3"
+        android:layout_marginBottom="16dp"
+        android:visibility="gone"/>
+
+    <!-- Empty State / Info Text -->
+    <TextView
+        android:id="@+id/tvNoRAIssues"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Toggle 'On Duty' to view issues"
+        android:textSize="16sp"
+        android:textColor="#888888"
+        android:gravity="center"
+        android:layout_marginTop="48dp"/>
+
+    <!-- Issues RecyclerView -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recyclerViewRAIssues"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:visibility="gone"/>
+
+    <!-- Back Button -->
+    <Button
+        android:id="@+id/btnBackFromRAIssues"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Back"
+        android:backgroundTint="#666666"
+        android:layout_marginTop="16dp"/>
+
+</LinearLayout>
+

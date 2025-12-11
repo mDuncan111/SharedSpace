@@ -1,0 +1,341 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > RAWebSocketServer</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">coms309.sharedspace.websocket</a>
+</div>
+
+<h1>Coverage Summary for Class: RAWebSocketServer (coms309.sharedspace.websocket)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">RAWebSocketServer</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    14.3%
+  </span>
+  <span class="absValue">
+    (2/14)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/36)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    5.6%
+  </span>
+  <span class="absValue">
+    (4/71)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package coms309.sharedspace.websocket;
+&nbsp;
+&nbsp;import jakarta.websocket.*;
+&nbsp;import jakarta.websocket.server.PathParam;
+&nbsp;import jakarta.websocket.server.ServerEndpoint;
+&nbsp;import org.slf4j.Logger;
+&nbsp;import org.slf4j.LoggerFactory;
+&nbsp;import org.springframework.stereotype.Component;
+&nbsp;
+&nbsp;import java.io.IOException;
+&nbsp;import java.util.HashMap;
+&nbsp;import java.util.Map;
+&nbsp;import java.util.Set;
+&nbsp;import java.util.concurrent.ConcurrentHashMap;
+&nbsp;
+&nbsp;@Component
+&nbsp;@ServerEndpoint(&quot;/ra-chat/{apartmentId}/{userEmail}&quot;)
+<b class="fc">&nbsp;public class RAWebSocketServer {</b>
+&nbsp;
+<b class="fc">&nbsp;    private static final Logger logger = LoggerFactory.getLogger(RAWebSocketServer.class);</b>
+&nbsp;
+&nbsp;    // Store sessions: key = apartmentId, value = map of userEmail -&gt; Session
+<b class="fc">&nbsp;    private static Map&lt;Long, Map&lt;String, Session&gt;&gt; apartmentSessions = new ConcurrentHashMap&lt;&gt;();</b>
+&nbsp;
+&nbsp;    // Store user to apartment mapping: key = userEmail, value = apartmentId
+<b class="fc">&nbsp;    private static Map&lt;String, Long&gt; userApartments = new ConcurrentHashMap&lt;&gt;();</b>
+&nbsp;
+&nbsp;    @OnOpen
+&nbsp;    public void onOpen(Session session, @PathParam(&quot;apartmentId&quot;) Long apartmentId, @PathParam(&quot;userEmail&quot;) String userEmail)
+&nbsp;            throws IOException {
+<b class="nc">&nbsp;        logger.info(&quot;RA WebSocket opened for user: {} in apartment: {}&quot;, userEmail, apartmentId);</b>
+&nbsp;
+&nbsp;        // Add session to apartment
+<b class="nc">&nbsp;        apartmentSessions.computeIfAbsent(apartmentId, k -&gt; new ConcurrentHashMap&lt;&gt;()).put(userEmail, session);</b>
+&nbsp;
+&nbsp;        // Add apartment to user mapping
+<b class="nc">&nbsp;        userApartments.put(userEmail, apartmentId);</b>
+&nbsp;
+&nbsp;        try {
+<b class="nc">&nbsp;            session.getBasicRemote().sendText(</b>
+<b class="nc">&nbsp;                    String.format(</b>
+&nbsp;                            &quot;{\&quot;type\&quot;:\&quot;connection\&quot;,\&quot;message\&quot;:\&quot;Connected to RA chat for apartment %d\&quot;,\&quot;apartmentId\&quot;:%d}&quot;,
+&nbsp;                            apartmentId,
+&nbsp;                            apartmentId
+&nbsp;                    )
+&nbsp;            );
+&nbsp;        } catch (IOException e) {
+<b class="nc">&nbsp;            logger.error(&quot;Error sending connection confirmation to {}: {}&quot;, userEmail, e.getMessage());</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        // Notify RA and residents that user connected
+<b class="nc">&nbsp;        String joinMessage = String.format(</b>
+&nbsp;                &quot;{\&quot;type\&quot;:\&quot;user_joined\&quot;,\&quot;userEmail\&quot;:\&quot;%s\&quot;,\&quot;apartmentId\&quot;:%d}&quot;,
+&nbsp;                userEmail,
+&nbsp;                apartmentId
+&nbsp;        );
+<b class="nc">&nbsp;        broadcastToApartment(apartmentId, joinMessage, userEmail);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @OnMessage
+&nbsp;    public void onMessage(String message, Session session, @PathParam(&quot;apartmentId&quot;) Long apartmentId, @PathParam(&quot;userEmail&quot;) String userEmail)
+&nbsp;            throws IOException {
+<b class="nc">&nbsp;        logger.info(&quot;RA chat message from {} in apartment {}: {}&quot;, userEmail, apartmentId, message);</b>
+&nbsp;
+&nbsp;        // Handle different message types
+<b class="nc">&nbsp;        if (message.startsWith(&quot;{&quot;)) {</b>
+&nbsp;            try {
+<b class="nc">&nbsp;                String content = extractJsonField(message, &quot;content&quot;);</b>
+<b class="nc">&nbsp;                String type = extractJsonField(message, &quot;type&quot;);</b>
+&nbsp;
+<b class="nc">&nbsp;                if (&quot;typing&quot;.equals(type)) {</b>
+&nbsp;                    // Broadcast typing indicator
+<b class="nc">&nbsp;                    String typingMessage = String.format(</b>
+&nbsp;                            &quot;{\&quot;type\&quot;:\&quot;typing\&quot;,\&quot;userEmail\&quot;:\&quot;%s\&quot;,\&quot;apartmentId\&quot;:%d}&quot;,
+&nbsp;                            userEmail,
+&nbsp;                            apartmentId
+&nbsp;                    );
+<b class="nc">&nbsp;                    broadcastToApartment(apartmentId, typingMessage, userEmail);</b>
+<b class="nc">&nbsp;                } else if (&quot;message&quot;.equals(type)) {</b>
+&nbsp;                    // Broadcast actual message to all users in apartment
+<b class="nc">&nbsp;                    String broadcastMessage = String.format(</b>
+&nbsp;                            &quot;{\&quot;type\&quot;:\&quot;message\&quot;,\&quot;userEmail\&quot;:\&quot;%s\&quot;,\&quot;content\&quot;:\&quot;%s\&quot;,\&quot;apartmentId\&quot;:%d,\&quot;timestamp\&quot;:\&quot;%s\&quot;}&quot;,
+&nbsp;                            userEmail,
+<b class="nc">&nbsp;                            content.replace(&quot;\&quot;&quot;, &quot;\\\&quot;&quot;),</b>
+&nbsp;                            apartmentId,
+<b class="nc">&nbsp;                            java.time.LocalDateTime.now().toString()</b>
+&nbsp;                    );
+<b class="nc">&nbsp;                    broadcastToApartment(apartmentId, broadcastMessage, null);</b>
+&nbsp;                }
+&nbsp;            } catch (Exception e) {
+<b class="nc">&nbsp;                logger.error(&quot;Error processing JSON message: {}&quot;, e.getMessage());</b>
+&nbsp;            }
+&nbsp;        } else {
+&nbsp;            // Plain text message
+<b class="nc">&nbsp;            String broadcastMessage = String.format(</b>
+&nbsp;                    &quot;{\&quot;type\&quot;:\&quot;message\&quot;,\&quot;userEmail\&quot;:\&quot;%s\&quot;,\&quot;content\&quot;:\&quot;%s\&quot;,\&quot;apartmentId\&quot;:%d,\&quot;timestamp\&quot;:\&quot;%s\&quot;}&quot;,
+&nbsp;                    userEmail,
+<b class="nc">&nbsp;                    message.replace(&quot;\&quot;&quot;, &quot;\\\&quot;&quot;),</b>
+&nbsp;                    apartmentId,
+<b class="nc">&nbsp;                    java.time.LocalDateTime.now().toString()</b>
+&nbsp;            );
+<b class="nc">&nbsp;            broadcastToApartment(apartmentId, broadcastMessage, null);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    @OnClose
+&nbsp;    public void onClose(Session session, @PathParam(&quot;apartmentId&quot;) Long apartmentId, @PathParam(&quot;userEmail&quot;) String userEmail)
+&nbsp;            throws IOException {
+<b class="nc">&nbsp;        logger.info(&quot;RA WebSocket closed for user: {} in apartment: {}&quot;, userEmail, apartmentId);</b>
+&nbsp;
+&nbsp;        // Remove session from apartment
+<b class="nc">&nbsp;        Map&lt;String, Session&gt; apartmentSession = apartmentSessions.get(apartmentId);</b>
+<b class="nc">&nbsp;        if (apartmentSession != null) {</b>
+<b class="nc">&nbsp;            apartmentSession.remove(userEmail);</b>
+<b class="nc">&nbsp;            if (apartmentSession.isEmpty()) {</b>
+<b class="nc">&nbsp;                apartmentSessions.remove(apartmentId);</b>
+&nbsp;            }
+&nbsp;        }
+&nbsp;
+&nbsp;        // Remove apartment from user mapping
+<b class="nc">&nbsp;        userApartments.remove(userEmail);</b>
+&nbsp;
+&nbsp;        // Notify others that user left
+<b class="nc">&nbsp;        String leaveMessage = String.format(</b>
+&nbsp;                &quot;{\&quot;type\&quot;:\&quot;user_left\&quot;,\&quot;userEmail\&quot;:\&quot;%s\&quot;,\&quot;apartmentId\&quot;:%d}&quot;,
+&nbsp;                userEmail,
+&nbsp;                apartmentId
+&nbsp;        );
+<b class="nc">&nbsp;        broadcastToApartment(apartmentId, leaveMessage, null);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @OnError
+&nbsp;    public void onError(Session session, Throwable throwable, @PathParam(&quot;apartmentId&quot;) Long apartmentId, @PathParam(&quot;userEmail&quot;) String userEmail) {
+<b class="nc">&nbsp;        logger.error(&quot;RA WebSocket error for user {} in apartment {}: {}&quot;, userEmail, apartmentId, throwable.getMessage());</b>
+&nbsp;
+<b class="nc">&nbsp;        Map&lt;String, Session&gt; apartmentSession = apartmentSessions.get(apartmentId);</b>
+<b class="nc">&nbsp;        if (apartmentSession != null) {</b>
+<b class="nc">&nbsp;            apartmentSession.remove(userEmail);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Send message to all users in an apartment
+&nbsp;     */
+&nbsp;    public static void sendMessageToApartment(Long apartmentId, String message) {
+<b class="nc">&nbsp;        Map&lt;String, Session&gt; sessions = apartmentSessions.get(apartmentId);</b>
+<b class="nc">&nbsp;        if (sessions != null) {</b>
+<b class="nc">&nbsp;            sessions.forEach((userEmail, session) -&gt; {</b>
+&nbsp;                try {
+<b class="nc">&nbsp;                    if (session.isOpen()) {</b>
+<b class="nc">&nbsp;                        session.getBasicRemote().sendText(message);</b>
+&nbsp;                    }
+&nbsp;                } catch (IOException e) {
+<b class="nc">&nbsp;                    logger.error(&quot;Error sending message to {} in apartment {}: {}&quot;, userEmail, apartmentId, e.getMessage());</b>
+&nbsp;                }
+&nbsp;            });
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Send message to specific user in apartment
+&nbsp;     */
+&nbsp;    public static void sendMessageToUser(Long apartmentId, String userEmail, String message) {
+<b class="nc">&nbsp;        Map&lt;String, Session&gt; sessions = apartmentSessions.get(apartmentId);</b>
+<b class="nc">&nbsp;        if (sessions != null) {</b>
+<b class="nc">&nbsp;            Session session = sessions.get(userEmail);</b>
+<b class="nc">&nbsp;            if (session != null &amp;&amp; session.isOpen()) {</b>
+&nbsp;                try {
+<b class="nc">&nbsp;                    session.getBasicRemote().sendText(message);</b>
+<b class="nc">&nbsp;                    logger.info(&quot;Message sent to user: {} in apartment: {}&quot;, userEmail, apartmentId);</b>
+&nbsp;                } catch (IOException e) {
+<b class="nc">&nbsp;                    logger.error(&quot;Error sending message to {}: {}&quot;, userEmail, e.getMessage());</b>
+&nbsp;                }
+&nbsp;            }
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Broadcast message to apartment excluding sender
+&nbsp;     */
+&nbsp;    public static void broadcastToApartment(Long apartmentId, String message, String excludeUserEmail) {
+<b class="nc">&nbsp;        Map&lt;String, Session&gt; sessions = apartmentSessions.get(apartmentId);</b>
+<b class="nc">&nbsp;        if (sessions != null) {</b>
+<b class="nc">&nbsp;            sessions.forEach((userEmail, session) -&gt; {</b>
+<b class="nc">&nbsp;                if (excludeUserEmail == null || !userEmail.equals(excludeUserEmail)) {</b>
+&nbsp;                    try {
+<b class="nc">&nbsp;                        if (session.isOpen()) {</b>
+<b class="nc">&nbsp;                            session.getBasicRemote().sendText(message);</b>
+&nbsp;                        }
+&nbsp;                    } catch (IOException e) {
+<b class="nc">&nbsp;                        logger.error(&quot;Error broadcasting to {} in apartment {}: {}&quot;, userEmail, apartmentId, e.getMessage());</b>
+&nbsp;                    }
+&nbsp;                }
+&nbsp;            });
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Check if user is connected to apartment
+&nbsp;     */
+&nbsp;    public static boolean isUserConnected(Long apartmentId, String userEmail) {
+<b class="nc">&nbsp;        Map&lt;String, Session&gt; sessions = apartmentSessions.get(apartmentId);</b>
+<b class="nc">&nbsp;        return sessions != null &amp;&amp; sessions.containsKey(userEmail);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Get active users count in apartment
+&nbsp;     */
+&nbsp;    public static int getActiveUsersCountInApartment(Long apartmentId) {
+<b class="nc">&nbsp;        Map&lt;String, Session&gt; sessions = apartmentSessions.get(apartmentId);</b>
+<b class="nc">&nbsp;        return sessions != null ? sessions.size() : 0;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Helper to extract JSON field value
+&nbsp;     */
+&nbsp;    private String extractJsonField(String json, String fieldName) {
+<b class="nc">&nbsp;        String pattern = &quot;\&quot;&quot; + fieldName + &quot;\&quot;:\&quot;([^\&quot;]*)\&quot;&quot;;</b>
+<b class="nc">&nbsp;        java.util.regex.Matcher matcher = java.util.regex.Pattern.compile(pattern).matcher(json);</b>
+<b class="nc">&nbsp;        if (matcher.find()) {</b>
+<b class="nc">&nbsp;            return matcher.group(1);</b>
+&nbsp;        }
+<b class="nc">&nbsp;        return &quot;&quot;;</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-04 20:15</div>
+</div>
+</body>
+</html>

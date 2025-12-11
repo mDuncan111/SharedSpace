@@ -1,0 +1,323 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > Apartment</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">coms309.sharedspace.model</a>
+</div>
+
+<h1>Coverage Summary for Class: Apartment (coms309.sharedspace.model)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">Apartment</td>
+<td class="coverageStat">
+  <span class="percent">
+    25%
+  </span>
+  <span class="absValue">
+    (8/32)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    42.2%
+  </span>
+  <span class="absValue">
+    (19/45)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">Apartment$HibernateInstantiator</td>
+  </tr>
+  <tr>
+    <td class="name">Apartment$HibernateProxy</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    25%
+  </span>
+  <span class="absValue">
+    (8/32)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    42.2%
+  </span>
+  <span class="absValue">
+    (19/45)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package coms309.sharedspace.model;
+&nbsp;
+&nbsp;import com.fasterxml.jackson.annotation.JsonIgnore;
+&nbsp;import jakarta.persistence.*;
+&nbsp;import java.util.List;
+&nbsp;import java.util.ArrayList;
+&nbsp;
+&nbsp;@Entity
+&nbsp;@Table(name = &quot;apartments&quot;)
+&nbsp;public class Apartment {
+&nbsp;
+&nbsp;    @Id
+&nbsp;    @GeneratedValue(strategy = GenerationType.IDENTITY)
+&nbsp;    private Long id;
+&nbsp;
+&nbsp;    @Column(nullable = false, unique = true)
+&nbsp;    private String apartmentNumber;
+&nbsp;
+&nbsp;    // TODO: Add building relationship when Building entity is created
+&nbsp;    // @ManyToOne
+&nbsp;    // @JoinColumn(name = &quot;building_id&quot;)
+&nbsp;    // private Building building;
+&nbsp;
+&nbsp;    @JsonIgnore
+&nbsp;    @ManyToOne
+&nbsp;    @JoinColumn(name = &quot;resident_assistant_id&quot;)
+&nbsp;    private User residentAssistant;
+&nbsp;
+<b class="fc">&nbsp;    @JsonIgnore</b>
+&nbsp;    @OneToMany(mappedBy = &quot;apartment&quot;)
+&nbsp;    private List&lt;User&gt; roommates = new ArrayList&lt;&gt;();
+&nbsp;
+<b class="fc">&nbsp;    @JsonIgnore</b>
+&nbsp;    @OneToMany(mappedBy = &quot;apartment&quot;, cascade = CascadeType.ALL, orphanRemoval = true)
+&nbsp;    private List&lt;MaintenanceRequest&gt; maintenanceRequests = new ArrayList&lt;&gt;();
+&nbsp;
+<b class="fc">&nbsp;    @JsonIgnore</b>
+&nbsp;    @OneToMany(mappedBy = &quot;apartment&quot;, cascade = CascadeType.ALL, orphanRemoval = true)
+&nbsp;    private List&lt;CalendarEvent&gt; calendarEvents = new ArrayList&lt;&gt;();
+&nbsp;
+<b class="fc">&nbsp;    @JsonIgnore</b>
+&nbsp;    @OneToMany(mappedBy = &quot;apartment&quot;, cascade = CascadeType.ALL, orphanRemoval = true)
+&nbsp;    private List&lt;Chore&gt; chores = new ArrayList&lt;&gt;();
+&nbsp;
+<b class="fc">&nbsp;    @JsonIgnore</b>
+&nbsp;    @OneToMany(mappedBy = &quot;apartment&quot;, cascade = CascadeType.ALL, orphanRemoval = true)
+&nbsp;    private List&lt;Grocery&gt; groceries = new ArrayList&lt;&gt;();
+&nbsp;
+<b class="fc">&nbsp;    @JsonIgnore</b>
+&nbsp;    @OneToMany(mappedBy = &quot;apartment&quot;, cascade = CascadeType.ALL, orphanRemoval = true)
+&nbsp;    private List&lt;Notification&gt; notifications = new ArrayList&lt;&gt;();
+&nbsp;
+<b class="fc">&nbsp;    @JsonIgnore</b>
+&nbsp;    @OneToMany(mappedBy = &quot;apartment&quot;, cascade = CascadeType.ALL, orphanRemoval = true)
+&nbsp;    private List&lt;Recipe&gt; recipes = new ArrayList&lt;&gt;();
+&nbsp;
+<b class="fc">&nbsp;    @JsonIgnore</b>
+&nbsp;    @OneToMany(mappedBy = &quot;apartment&quot;, cascade = CascadeType.ALL, orphanRemoval = true)
+&nbsp;    private List&lt;GroceryBill&gt; groceryBills = new ArrayList&lt;&gt;();
+&nbsp;
+<b class="fc">&nbsp;    @JsonIgnore</b>
+&nbsp;    @OneToMany(mappedBy = &quot;apartment&quot;, cascade = CascadeType.ALL, orphanRemoval = true)
+&nbsp;    private List&lt;AnnouncementApartment&gt; announcementLinks = new ArrayList&lt;&gt;();
+&nbsp;
+&nbsp;    @JsonIgnore
+&nbsp;    @ManyToOne
+&nbsp;    @JoinColumn(name = &quot;current_on_duty_ra_id&quot;)
+&nbsp;    private User currentOnDutyRA;
+&nbsp;
+<b class="fc">&nbsp;    @JsonIgnore</b>
+&nbsp;    @OneToMany(mappedBy = &quot;apartment&quot;, cascade = CascadeType.ALL, orphanRemoval = true)
+&nbsp;    private List&lt;Package&gt; packages = new ArrayList&lt;&gt;();
+&nbsp;
+&nbsp;    // Default constructor
+<b class="fc">&nbsp;    public Apartment() {</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // Constructor with basic fields
+<b class="nc">&nbsp;    public Apartment(String apartmentNumber) {</b>
+<b class="nc">&nbsp;        this.apartmentNumber = apartmentNumber;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // Getters and Setters
+&nbsp;    public Long getId() {
+<b class="fc">&nbsp;        return id;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setId(Long id) {
+<b class="fc">&nbsp;        this.id = id;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public String getApartmentNumber() {
+<b class="fc">&nbsp;        return apartmentNumber;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setApartmentNumber(String apartmentNumber) {
+<b class="fc">&nbsp;        this.apartmentNumber = apartmentNumber;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public List&lt;Package&gt; getPackages() {
+<b class="nc">&nbsp;        return packages;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setPackages(List&lt;Package&gt; packages) {
+<b class="nc">&nbsp;        this.packages = packages;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public List&lt;User&gt; getRoommates() {
+<b class="fc">&nbsp;        return roommates;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setRoommates(List&lt;User&gt; roommates) {
+<b class="nc">&nbsp;        this.roommates = roommates;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public User getResidentAssistant() {
+<b class="fc">&nbsp;        return residentAssistant;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setResidentAssistant(User residentAssistant) {
+<b class="nc">&nbsp;        this.residentAssistant = residentAssistant;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public List&lt;MaintenanceRequest&gt; getMaintenanceRequests() {
+<b class="nc">&nbsp;        return maintenanceRequests;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setMaintenanceRequests(List&lt;MaintenanceRequest&gt; maintenanceRequests) {
+<b class="nc">&nbsp;        this.maintenanceRequests = maintenanceRequests;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public List&lt;CalendarEvent&gt; getCalendarEvents() {
+<b class="nc">&nbsp;        return calendarEvents;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setCalendarEvents(List&lt;CalendarEvent&gt; calendarEvents) {
+<b class="nc">&nbsp;        this.calendarEvents = calendarEvents;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public List&lt;Chore&gt; getChores() {
+<b class="nc">&nbsp;        return chores;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setChores(List&lt;Chore&gt; chores) {
+<b class="nc">&nbsp;        this.chores = chores;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public List&lt;Grocery&gt; getGroceries() {
+<b class="nc">&nbsp;        return groceries;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setGroceries(List&lt;Grocery&gt; groceries) {
+<b class="nc">&nbsp;        this.groceries = groceries;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public List&lt;Notification&gt; getNotifications() {
+<b class="nc">&nbsp;        return notifications;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setNotifications(List&lt;Notification&gt; notifications) {
+<b class="nc">&nbsp;        this.notifications = notifications;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public List&lt;Recipe&gt; getRecipes() {
+<b class="nc">&nbsp;        return recipes;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setRecipes(List&lt;Recipe&gt; recipes) {
+<b class="nc">&nbsp;        this.recipes = recipes;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public List&lt;GroceryBill&gt; getGroceryBills() {
+<b class="nc">&nbsp;        return groceryBills;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setGroceryBills(List&lt;GroceryBill&gt; groceryBills) {
+<b class="nc">&nbsp;        this.groceryBills = groceryBills;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public List&lt;AnnouncementApartment&gt; getAnnouncementLinks() {
+<b class="nc">&nbsp;        return announcementLinks;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setAnnouncementLinks(List&lt;AnnouncementApartment&gt; announcementLinks) {
+<b class="nc">&nbsp;        this.announcementLinks = announcementLinks;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public User getCurrentOnDutyRA() {
+<b class="nc">&nbsp;        return currentOnDutyRA;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setCurrentOnDutyRA(User currentOnDutyRA) {
+<b class="nc">&nbsp;        this.currentOnDutyRA = currentOnDutyRA;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // Helper methods for managing roommates
+&nbsp;    public void addRoommate(User user) {
+<b class="fc">&nbsp;        this.roommates.add(user);</b>
+<b class="fc">&nbsp;        user.setApartment(this);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void removeRoommate(User user) {
+<b class="nc">&nbsp;        this.roommates.remove(user);</b>
+<b class="nc">&nbsp;        user.setApartment(null);</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-12-04 20:15</div>
+</div>
+</body>
+</html>
